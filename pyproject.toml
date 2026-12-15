@@ -1,2 +1,15 @@
+[project]
+name = "paysplit"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi",
+  "uvicorn",
+  "psycopg[binary]",
+  "python-dotenv",
+  "httpx",
+  "email-validator",
+]
+
 [tool.vercel]
 entrypoint = "backend.app.main:app"
