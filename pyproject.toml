@@ -1,12 +1,2 @@
 [tool.vercel]
 entrypoint = "backend.app.main:app"
-```[cite: 12]
-
-### 2. Double-Check `FRONTEND_INDEX` Path in `backend/app/main.py`
-Since `backend/app/main.py` is two levels below the repo root (`backend/app/main.py` -> `backend/app` is 1, `backend` is 2, `paysplit` root is 3), let's make sure `FRONTEND_INDEX` resolves cleanly whether run locally or on Vercel:
-
-```python
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parents[2]
-FRONTEND_INDEX = BASE_DIR / "frontend" / "index.html"
