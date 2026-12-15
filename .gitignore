@@ -1,0 +1,8 @@
+# env files (can opt-in for committing if needed)
+.env
+.env.*
+node_modules
+__pycache__
+.venv
+.DS_Store
+*.py[cod]

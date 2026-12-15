@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaySplit — Automated Salary Splitting</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              600: '#15803d',
+              700: '#166534',
+              50: '#f0fdf4',
+              100: '#dcfce7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-white text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 border-b border-slate-100 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <button onclick="showView('landing')" class="flex items-center gap-2 text-left">
+        <span class="text-xl font-extrabold tracking-tight text-brand-600">PaySplit</span>
+      </button>
+
+      <nav class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
+        <a href="#how-it-works" onclick="showView('landing')" class="hover:text-slate-900">How It Works</a>
+        <a href="#preview" onclick="showView('landing')" class="hover:text-slate-900">Features</a>
+        <button onclick="showView('app')" class="hover:text-slate-900">Dashboard</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button onclick="showView('app')" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Workspace
+        </button>
+        <button onclick="showView('auth')" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">
+          Get Started
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: LANDING PAGE ==================== -->
+  <main id="view-landing">
+    <!-- Hero -->
+    <section class="mx-auto max-w-4xl px-6 pb-20 pt-16 text-center">
+      <div class="mb-6 inline-flex items-center rounded-full bg-brand-50 px-3.5 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-200">
+        Fintech • Automated Salary Splitting
+      </div>
+
+      <h1 class="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-slate-950 sm:text-6xl sm:leading-[1.1]">
+        Your salary splits itself before you spend it.
+      </h1>
+
+      <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-500 sm:text-lg">
+        Set your rules once. Every payday, PaySplit sends money to your savings, your family, and your bills — automatically.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <button onclick="showView('auth')" class="rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">
+          Get Started Free
+        </button>
+        <button onclick="showView('app')" class="rounded-lg border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Open Live Splitter
+        </button>
+      </div>
+
+      <p class="mt-4 text-xs text-slate-400">
+        Double-entry ledger • Integer kobo precision • Free to test
+      </p>
+    </section>
+
+    <!-- 3-Step Strip -->
+    <section id="how-it-works" class="border-y border-slate-100 bg-[#f6f8f6] py-20">
+      <div class="mx-auto max-w-5xl px-6">
+        <div class="text-center">
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-600">A Simpler Payday</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Your money, already in motion.
+          </h2>
+          <p class="mt-2 text-sm text-slate-500">Three steps to a payday that works for you.</p>
+        </div>
+
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+            <span class="inline-block rounded-md bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700">01</span>
+            <h3 class="mt-4 text-base font-bold text-slate-900">Set Salary</h3>
+            <p class="mt-2 text-sm text-slate-500">Enter your incoming salary in Naira or kobo, e.g. ₦600,000.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+            <span class="inline-block rounded-md bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700">02</span>
+            <h3 class="mt-4 text-base font-bold text-slate-900">Set Rules</h3>
+            <p class="mt-2 text-sm text-slate-500">Configure split percentages summing to 100% for savings and beneficiaries.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+            <span class="inline-block rounded-md bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700">03</span>
+            <h3 class="mt-4 text-base font-bold text-slate-900">Auto-Split</h3>
+            <p class="mt-2 text-sm text-slate-500">Every payday, we post balanced debit &amp; credit lines and update balances.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Illustrative Split Card -->
+    <section id="preview" class="mx-auto max-w-5xl px-6 py-24">
+      <div class="grid items-center gap-12 md:grid-cols-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-brand-600">See It In Action</p>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            One payday.<br />A plan for every naira.
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-slate-500 sm:text-base">
+            Your salary has places to be. See how PaySplit puts your money to work the moment payday arrives with zero manual transfers.
+          </p>
+          <span class="mt-5 inline-block rounded-md bg-brand-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-700">
+            Illustrative Example
+          </span>
+        </div>
+
+        <div class="rounded-3xl bg-brand-50/70 p-6 ring-1 ring-brand-100">
+          <div class="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-100">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-400">Salary</p>
+                <p class="text-2xl font-extrabold text-slate-900">₦600,000</p>
+              </div>
+              <span class="rounded-full bg-brand-100 px-3 py-1 text-[11px] font-bold text-brand-700">PAYDAY</span>
+            </div>
+
+            <div class="my-4 flex h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="w-[20%] bg-emerald-300"></div>
+              <div class="w-[10%] bg-emerald-500"></div>
+              <div class="w-[35%] bg-brand-600"></div>
+              <div class="w-[35%] bg-emerald-200"></div>
+            </div>
+
+            <div class="space-y-3 border-t border-slate-100 pt-4 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Family Support (20%)</span>
+                <span class="font-semibold text-slate-800">₦120,000</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Bills &amp; Utilities (10%)</span>
+                <span class="font-semibold text-slate-800">₦60,000</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Emergency Savings (35%)</span>
+                <span class="font-semibold text-slate-800">₦210,000</span>
+              </div>
+              <div class="mt-3 flex items-center justify-between rounded-xl bg-brand-50 px-4 py-3 font-bold text-brand-700">
+                <span>Spending / Remainder (35%)</span>
+                <span>₦210,000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-slate-100 py-8">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 text-xs text-slate-400">
+        <span class="font-bold text-brand-600">PaySplit</span>
+        <span>PaySplit • Automated Salary Splitter</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== VIEW 2: SPLIT-SCREEN ONBOARDING ==================== -->
+  <section id="view-auth" class="hidden min-h-[calc(100vh-65px)] grid-cols-1 md:grid-cols-12">
+    <!-- Left Green Panel -->
+    <div class="flex flex-col justify-between bg-brand-700 p-8 text-white md:col-span-5 md:p-12">
+      <div>
+        <p class="text-xl font-extrabold tracking-tight">PaySplit</p>
+        <p class="mt-10 text-xs font-bold uppercase tracking-widest text-emerald-200">A Better Way To Payday</p>
+        <h2 class="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">
+          Stop spending your salary by mistake.
+        </h2>
+        <p class="mt-4 text-sm leading-relaxed text-emerald-100">
+          Give every naira a purpose before payday even begins. Onboard your profile, verify KYC, and automate your split rules.
+        </p>
+
+        <div class="mt-8 rounded-2xl bg-white/10 p-5 ring-1 ring-white/15">
+          <p class="text-sm font-bold">A plan for every naira.</p>
+          <ul class="mt-3 space-y-1.5 text-xs text-emerald-100">
+            <li>• Automated salary clearing &amp; split execution</li>
+            <li>• Savings &amp; beneficiary percentage rules</li>
+            <li>• Balanced double-entry ledger audit trail</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="mt-10 text-xs text-emerald-200/80">A little planning goes a long way.</p>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="flex items-center justify-center bg-white p-8 md:col-span-7 md:p-12">
+      <div class="w-full max-w-md">
+        <h2 class="text-2xl font-extrabold text-slate-900">Create your account</h2>
+        <p class="mt-1 text-sm text-slate-500">Start making payday work for you.</p>
+
+        <form id="register-form" class="mt-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700">Full Name</label>
+            <input
+              id="reg-name"
+              type="text"
+              required
+              placeholder="Enter your full name"
+              class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700">Email</label>
+            <input
+              id="reg-email"
+              type="email"
+              required
+              placeholder="Enter your email"
+              class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700">Password</label>
+            <input
+              id="reg-password"
+              type="password"
+              required
+              placeholder="Enter your password"
+              class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-lg bg-brand-600 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-700"
+          >
+            Create Account
+          </button>
+        </form>
+
+        <div
+          id="auth-feedback"
+          class="mt-4 hidden rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700"
+        ></div>
+
+        <p class="mt-6 text-center text-xs text-slate-400">
+          Already have a test user?
+          <button onclick="showView('app')" class="font-semibold text-brand-600 hover:underline">Go to Dashboard</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: LIVE SPLITTER & LEDGER WORKSPACE ==================== -->
+  <section id="view-app" class="hidden bg-[#f6f8f6] py-10">
+    <div class="mx-auto max-w-6xl space-y-6 px-6">
+
+      <!-- API Base URL + Active User Bar -->
+      <div class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-12">
+        <div class="md:col-span-4">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Backend API URL</label>
+          <input
+            id="api-base"
+            type="text"
+            value="http://127.0.0.1:8000"
+            class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono text-slate-700"
+          />
+        </div>
+
+        <div class="md:col-span-5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Active User ID</label>
+          <input
+            id="active-user-id"
+            type="text"
+            value="5d53d0f4-87db-4267-bc43-85c972762a51"
+            class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono text-slate-700"
+          />
+        </div>
+
+        <div class="flex items-end gap-2 md:col-span-3">
+          <button
+            onclick="simulateApprove()"
+            class="w-full rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+          >
+            Simulate KYC Approved
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-12">
+        <!-- Left Column: Save Split Rules + Execute Salary Split -->
+        <div class="space-y-6 lg:col-span-6">
+
+          <!-- Save Split Rules -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h3 class="text-base font-extrabold text-slate-900">1. Split Rules (Must Sum to 100%)</h3>
+            <p class="mt-1 text-xs text-slate-500">Replaces active rules for the user above.</p>
+
+            <div class="mt-4 space-y-3">
+              <div class="grid grid-cols-12 gap-2">
+                <input
+                  id="rule1-label"
+                  type="text"
+                  value="Emergency Savings"
+                  class="col-span-5 rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                />
+                <select
+                  id="rule1-type"
+                  class="col-span-4 rounded-lg border border-slate-200 px-2 py-2 text-xs"
+                >
+                  <option value="savings" selected>savings</option>
+                  <option value="beneficiary">beneficiary</option>
+                </select>
+                <input
+                  id="rule1-pct"
+                  type="number"
+                  value="60"
+                  min="1"
+                  max="99"
+                  class="col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                />
+              </div>
+
+              <div class="grid grid-cols-12 gap-2">
+                <input
+                  id="rule2-label"
+                  type="text"
+                  value="Family Support"
+                  class="col-span-5 rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                />
+                <select
+                  id="rule2-type"
+                  class="col-span-4 rounded-lg border border-slate-200 px-2 py-2 text-xs"
+                >
+                  <option value="beneficiary" selected>beneficiary</option>
+                  <option value="savings">savings</option>
+                </select>
+                <input
+                  id="rule2-pct"
+                  type="number"
+                  value="40"
+                  min="1"
+                  max="99"
+                  class="col-span-3 rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
+
+            <button
+              onclick="saveRules()"
+              class="mt-4 w-full rounded-lg bg-brand-600 py-2.5 text-xs font-semibold text-white hover:bg-brand-700"
+            >
+              Save Split Rules
+            </button>
+          </div>
+
+          <!-- Execute Salary Split -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h3 class="text-base font-extrabold text-slate-900">2. Execute Salary Split</h3>
+            <p class="mt-1 text-xs text-slate-500">Enter salary in Naira (converted to integer kobo × 100).</p>
+
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700">Amount (₦ Naira)</label>
+                <input
+                  id="split-naira"
+                  type="number"
+                  value="100000"
+                  min="1"
+                  class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700">Reference</label>
+                <input
+                  id="split-ref"
+                  type="text"
+                  value="DEC-SALARY-002"
+                  class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            <button
+              onclick="executeSplit()"
+              class="mt-4 w-full rounded-lg bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              Execute Salary Split
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Balances + Double-Entry Ledger -->
+        <div class="space-y-6 lg:col-span-6">
+          <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-slate-900">Account Balances</h3>
+              <button onclick="refreshAll()" class="text-xs font-semibold text-brand-600 hover:underline">Refresh</button>
+            </div>
+            <div id="accounts-list" class="mt-4 space-y-2 text-xs text-slate-600">
+              Click Refresh or execute a split to load balances.
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h3 class="text-base font-extrabold text-slate-900">Ledger Journal Entries</h3>
+            <div id="ledger-list" class="mt-4 space-y-3 text-xs text-slate-600">
+              Click Refresh or execute a split to load ledger entries.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="app-status"
+        class="hidden rounded-xl border border-slate-200 bg-white p-4 font-mono text-xs text-slate-700"
+      ></div>
+    </div>
+  </section>
+
+  <script>
+    function showView(view) {
+      document.getElementById('view-landing').classList.toggle('hidden', view !== 'landing');
+      document.getElementById('view-auth').classList.toggle('hidden', view !== 'auth');
+      document.getElementById('view-auth').classList.toggle('grid', view === 'auth');
+      document.getElementById('view-app').classList.toggle('hidden', view !== 'app');
+      if (view === 'app') refreshAll();
+    }
+
+    function apiBase() {
+      return document.getElementById('api-base').value.trim().replace(/\/+$/, '');
+    }
+
+    function userId() {
+      return document.getElementById('active-user-id').value.trim();
+    }
+
+    function fmtNairaFromKobo(kobo) {
+      return '₦' + (Number(kobo) / 100).toLocaleString('en-NG', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById('app-status');
+      el.classList.remove('hidden');
+      el.className = `rounded-xl border p-4 font-mono text-xs ${
+        isError
+          ? 'border-red-200 bg-red-50 text-red-700'
+          : 'border-brand-200 bg-brand-50 text-brand-800'
+      }`;
+      el.textContent = typeof msg === 'string' ? msg : JSON.stringify(msg, null, 2);
+    }
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const box = document.getElementById('auth-feedback');
+      box.classList.remove('hidden');
+      box.textContent = 'Creating account...';
+
+      try {
+        const res = await fetch(`${apiBase()}/api/onboarding/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            full_name: document.getElementById('reg-name').value.trim(),
+            email: document.getElementById('reg-email').value.trim(),
+            password: document.getElementById('reg-password').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+
+        if (data.id) {
+          document.getElementById('active-user-id').value = data.id;
+        }
+        box.innerHTML = `Account created! Active User ID set to <span class="font-mono font-bold">${data.id || 'check response'}</span>. <button onclick="showView('app')" class="ml-1 font-bold text-brand-700 underline">Open Dashboard →</button>`;
+      } catch (err) {
+        box.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    async function simulateApprove() {
+      try {
+        const res = await fetch(`${apiBase()}/api/onboarding/${userId()}/simulate-approve`, {
+          method: 'POST',
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+        setStatus(data);
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    }
+
+    async function saveRules() {
+      const r1 = Number(document.getElementById('rule1-pct').value);
+      const r2 = Number(document.getElementById('rule2-pct').value);
+      if (r1 + r2 !== 100) {
+        return setStatus(`Percentages must sum to 100 (currently ${r1 + r2}).`, true);
+      }
+
+      try {
+        const res = await fetch(`${apiBase()}/api/splits/rules`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: userId(),
+            rules: [
+              {
+                label: document.getElementById('rule1-label').value.trim(),
+                account_type: document.getElementById('rule1-type').value,
+                split_percent: r1,
+              },
+              {
+                label: document.getElementById('rule2-label').value.trim(),
+                account_type: document.getElementById('rule2-type').value,
+                split_percent: r2,
+              },
+            ],
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+        setStatus(data);
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    }
+
+    async function executeSplit() {
+      const naira = Number(document.getElementById('split-naira').value);
+      const amountKobo = Math.round(naira * 100);
+
+      try {
+        const res = await fetch(`${apiBase()}/api/splits/execute`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: userId(),
+            amount_kobo: amountKobo,
+            reference: document.getElementById('split-ref').value.trim() || null,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+        setStatus(data);
+        await refreshAll();
+      } catch (err) {
+        setStatus(err.message, true);
+      }
+    }
+
+    async function refreshAll() {
+      const uid = userId();
+      if (!uid) return;
+
+      try {
+        const [accRes, ledRes] = await Promise.all([
+          fetch(`${apiBase()}/api/accounts/${uid}`),
+          fetch(`${apiBase()}/api/ledger/${uid}`),
+        ]);
+
+        if (accRes.ok) {
+          const accData = await accRes.json();
+          const accEl = document.getElementById('accounts-list');
+          accEl.innerHTML = (accData.accounts || []).map((a) => `
+            <div class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+              <div>
+                <p class="font-bold text-slate-900">${a.label}</p>
+                <p class="text-[11px] uppercase text-slate-400">${a.account_type}</p>
+              </div>
+              <p class="font-bold text-brand-700">${fmtNairaFromKobo(a.balance_kobo)}</p>
+            </div>
+          `).join('') || '<p>No accounts yet.</p>';
+        }
+
+        if (ledRes.ok) {
+          const ledData = await ledRes.json();
+          const ledEl = document.getElementById('ledger-list');
+          ledEl.innerHTML = (ledData.journal_entries || []).map((je) => `
+            <div class="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-bold text-slate-900">${je.reference}</span>
+                <span class="rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-bold text-brand-700">
+                  ${je.is_balanced ? 'BALANCED' : 'UNBALANCED'}
+                </span>
+              </div>
+              <div class="mt-2 space-y-1">
+                ${(je.lines || []).map((l) => `
+                  <div class="flex justify-between text-[11px]">
+                    <span>${l.direction} • ${l.account_label}</span>
+                    <span class="font-semibold">${fmtNairaFromKobo(l.amount_kobo)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('') || '<p>No journal entries yet.</p>';
+        }
+      } catch (_) {}
+    }
+
+    (function initApiBase() {
+      const input = document.getElementById('api-base');
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        input.value = window.location.origin;
+      }
+    })();
+  </script>
+</body>
+</html>
