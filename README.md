@@ -1,37 +1,38 @@
-# PaySplit — Automated Salary Splitter
+# PaySplit — Automated Salary Router
 
-PaySplit is a full-stack salary-splitting fintech application built with **FastAPI**, **PostgreSQL (Supabase)**, **Didit Sandbox KYC**, and a **Tailwind CSS** frontend. Users register, verify KYC, configure percentage-based split rules summing to **100%**, and execute incoming salaries in **integer kobo** through an atomic **double-entry ledger** (`journal_entries` and `ledger_lines`).
+PaySplit is a full-stack salary routing application built with **FastAPI**, **PostgreSQL (Supabase)**, and a **Tailwind CSS + Vanilla JS** frontend deployed on **Vercel**. Users can register and verify their email, sign in, configure percentage split rules across savings wallets and beneficiaries, complete KYC verification, and execute idempotent, integer-kobo double-entry salary splits.
 
----
+## Architecture Overview
 
-## Key Features
-
-- **User Onboarding & KYC Flow:** Register new users and support Didit Sandbox KYC verification workflows (including simulated approval for rapid testing).
-- **Percentage Split Rules:** Define destination rules (`savings` or `beneficiary`) validated to sum to exactly `100%`.
-- **Integer Kobo Precision:** Amounts are handled in integer kobo (`1 Naira = 100 kobo`) to avoid floating-point rounding errors, with remainders assigned deterministically so allocations always sum to the incoming salary.
-- **Double-Entry Ledger:** Every salary split posts a `journal_entries` record with balanced `'DEBIT'` and `'CREDIT'` `ledger_lines` and updates `accounts.balance_kobo`.
-- **Balances & Audit Endpoints:** Inspect live account balances and full journal entries with balance verification (`is_balanced`).
-- **Frontend UI:** Single-page `frontend/index.html` served directly by FastAPI, featuring a landing page, split-screen onboarding view, and live splitter & ledger workspace with automatic API origin detection.
-
----
+- **Backend API (`backend/app/main.py`)**: FastAPI application configuring CORS, `sys.path` resolution for serverless imports, health checks (`/health`), static frontend delivery (`/`), and modular routers:
+  - `/api/auth`: User registration, password hashing, email verification token flow, and login (`backend/app/routes/auth.py`, `backend/app/auth_utils.py`).
+  - `/api/onboarding`: KYC status synchronization and approval flow (`backend/app/routes/onboarding.py`).
+  - `/api/splits`: Split rule creation/listing and split execution (`backend/app/routes/splits.py`).
+  - `/api/accounts` & `/api/ledger`: Account balances and double-entry journal history (`backend/app/routes/ledger.py`).
+- **Database & Double-Entry Ledger (Supabase PostgreSQL)**:
+  - Stores users, accounts (`collection` / `clearing`, `savings`, `beneficiary`), split rules, `journal_entries`, and `ledger_lines` (`DEBIT` / `CREDIT`).
+  - Money values are stored and calculated in **integer kobo** (`int`) to avoid floating-point precision drift.
+  - Unallocated remainders stay in the collection/clearing account rather than being swept into a rule destination.
+  - Duplicate split executions with an existing `reference` return an idempotent replay response without double-posting ledger entries.
+  - Split execution enforces verified KYC status on the backend while allowing unverified users to set up rules beforehand.
+- **Frontend (`frontend/index.html`)**: Responsive single-page fintech dashboard for authentication, email verification notice, KYC status gating, split rule management, split execution with allocation breakdown, account balances, and ledger history.
 
 ## Project Structure
 
 ```text
 paysplit/
 ├── backend/
-│   ├── app/
-│   │   ├── adapters/
-│   │   │   └── didit_kyc.py
-│   │   ├── routes/
-│   │   │   ├── ledger.py
-│   │   │   ├── onboarding.py
-│   │   │   └── splits.py
-│   │   ├── db.py
-│   │   └── main.py
-│   ├── requirements.txt
-│   └── .env              # Local secrets (do not commit)
+│   └── app/
+│       ├── main.py
+│       ├── db.py
+│       ├── auth_utils.py
+│       └── routes/
+│           ├── auth.py
+│           ├── onboarding.py
+│           ├── splits.py
+│           └── ledger.py
 ├── frontend/
 │   └── index.html
-├── .gitignore
+├── pyproject.toml
+├── requirements.txt
 └── README.md
