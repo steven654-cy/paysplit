@@ -82,7 +82,7 @@
     </div>
   </div>
 
-  <!-- LANDING VIEW (Before opening Login / Register or Dashboard) -->
+  <!-- LANDING VIEW -->
   <main id="landingSection">
     <section class="mx-auto max-w-4xl px-4 pt-16 pb-16 text-center sm:px-6">
       <span class="inline-flex rounded-full bg-brand-50 border border-brand-200/80 px-3.5 py-1 text-xs font-semibold text-brand-700">
@@ -191,7 +191,7 @@
     </footer>
   </main>
 
-  <!-- SPLIT-SCREEN AUTH VIEW (Green Brand Panel + Form Panel) -->
+  <!-- SPLIT-SCREEN AUTH VIEW -->
   <main id="authSection" class="hidden min-h-[calc(100vh-61px)] grid-cols-1 lg:grid-cols-12">
     <!-- Left Green Brand Panel -->
     <aside class="flex flex-col justify-between bg-brand-700 px-6 py-10 text-white lg:col-span-5 lg:px-10">
@@ -234,6 +234,14 @@
           </a>
         </div>
 
+        <div id="resetLinkNotice" class="mb-6 hidden rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
+          <p class="font-semibold">Password reset link ready</p>
+          <p id="resetLinkDetail" class="mt-1 text-xs text-brand-800"></p>
+          <a id="devResetLink" href="#" class="mt-2 hidden inline-block text-xs font-semibold text-brand-700 underline">
+            Open reset form
+          </a>
+        </div>
+
         <!-- Login Form -->
         <form id="loginForm" class="space-y-4">
           <div>
@@ -248,7 +256,12 @@
           </div>
 
           <div>
-            <label for="loginPassword" class="block text-xs font-semibold text-slate-700">Password</label>
+            <div class="flex items-center justify-between">
+              <label for="loginPassword" class="block text-xs font-semibold text-slate-700">Password</label>
+              <button id="openForgotPasswordBtn" type="button" class="text-xs font-semibold text-brand-700 hover:underline">
+                Forgot password?
+              </button>
+            </div>
             <div class="relative mt-1.5">
               <input id="loginPassword" type="password" required placeholder="Enter your password"
                 class="w-full rounded-lg border border-slate-200 py-2.5 pl-3.5 pr-16 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
@@ -327,11 +340,86 @@
             </button>
           </p>
         </form>
+
+        <!-- Forgot Password Form -->
+        <form id="forgotPasswordForm" class="hidden space-y-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Forgot your password?</h1>
+            <p class="mt-1 text-sm text-slate-500">Enter your account email and we will send a 30-minute reset link.</p>
+          </div>
+
+          <div>
+            <label for="forgotEmail" class="block text-xs font-semibold text-slate-700">Email</label>
+            <input id="forgotEmail" type="email" required placeholder="Enter your email"
+              class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+          </div>
+
+          <button id="forgotSubmitBtn" type="submit"
+            class="w-full rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 disabled:opacity-60">
+            Send Reset Link
+          </button>
+
+          <p class="pt-1 text-center text-xs text-slate-500">
+            Remembered your password?
+            <button id="backToLoginFromForgotBtn" type="button" class="font-semibold text-brand-700 hover:underline">
+              Back to Login
+            </button>
+          </p>
+        </form>
+
+        <!-- Reset Password Form -->
+        <form id="resetPasswordForm" class="hidden space-y-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Set a new password</h1>
+            <p class="mt-1 text-sm text-slate-500">Choose a new password (minimum 8 characters) to recover your account.</p>
+          </div>
+
+          <div>
+            <label for="resetTokenInput" class="block text-xs font-semibold text-slate-700">Reset Token</label>
+            <input id="resetTokenInput" type="text" required placeholder="Paste or use token from link"
+              class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2.5 font-mono text-xs focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+          </div>
+
+          <div>
+            <label for="resetNewPassword" class="block text-xs font-semibold text-slate-700">New Password (min 8 chars)</label>
+            <div class="relative mt-1.5">
+              <input id="resetNewPassword" type="password" minlength="8" required placeholder="Enter new password"
+                class="w-full rounded-lg border border-slate-200 py-2.5 pl-3.5 pr-16 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+              <button type="button" data-toggle-target="resetNewPassword"
+                class="password-toggle absolute right-2.5 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="resetConfirmPassword" class="block text-xs font-semibold text-slate-700">Confirm New Password</label>
+            <div class="relative mt-1.5">
+              <input id="resetConfirmPassword" type="password" minlength="8" required placeholder="Re-enter new password"
+                class="w-full rounded-lg border border-slate-200 py-2.5 pl-3.5 pr-16 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+              <button type="button" data-toggle-target="resetConfirmPassword"
+                class="password-toggle absolute right-2.5 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button id="resetSubmitBtn" type="submit"
+            class="w-full rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 disabled:opacity-60">
+            Update Password
+          </button>
+
+          <p class="pt-1 text-center text-xs text-slate-500">
+            <button id="backToLoginFromResetBtn" type="button" class="font-semibold text-brand-700 hover:underline">
+              Back to Login
+            </button>
+          </p>
+        </form>
       </div>
     </div>
   </main>
 
-  <!-- SIDEBAR DASHBOARD SHELL (Signed-in Workspace) -->
+  <!-- SIDEBAR DASHBOARD SHELL -->
   <div id="dashboardShell" class="mx-auto hidden max-w-7xl px-4 py-6 sm:px-6">
     <div class="grid gap-6 md:grid-cols-12">
       <!-- Left Sidebar -->
@@ -393,7 +481,6 @@
 
         <!-- VIEW 1: DASHBOARD OVERVIEW -->
         <section id="view-overview" class="space-y-6">
-          <!-- Hero Salary / Run Split Card -->
           <div class="rounded-2xl border border-brand-100 bg-brand-50/70 p-6">
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
@@ -427,7 +514,6 @@
             <div id="lastExecutionBreakdown" class="mt-4 hidden rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-700"></div>
           </div>
 
-          <!-- Split Preview Card -->
           <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
             <h2 class="text-base font-bold text-slate-900">Split Preview</h2>
             <p class="mt-0.5 text-xs text-slate-500">Live allocation breakdown based on your saved rules and entered salary.</p>
@@ -436,7 +522,6 @@
             </div>
           </div>
 
-          <!-- 3 Summary Stat Cards -->
           <div class="grid gap-4 sm:grid-cols-3">
             <div class="rounded-xl border border-slate-200/80 bg-white p-5">
               <p class="text-xs font-medium text-slate-500">Collection / Clearing Balance</p>
@@ -452,7 +537,6 @@
             </div>
           </div>
 
-          <!-- Recent Activity & Connected Accounts -->
           <div class="grid gap-6 lg:grid-cols-2">
             <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
               <div class="flex items-center justify-between">
@@ -493,14 +577,12 @@
             </div>
           </div>
 
-          <!-- Saved Rules Cards -->
           <div id="savedRulesList" class="space-y-3">
             <div class="rounded-xl border border-slate-200/80 bg-white p-6 text-xs text-slate-400">
               No saved rules yet. Add rules below and click Save All Rules.
             </div>
           </div>
 
-          <!-- Rule Builder Editor -->
           <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
             <h3 class="text-sm font-bold text-slate-900">Rule Allocations Editor</h3>
             <form id="rulesBatchForm" class="mt-4 space-y-3">
@@ -682,7 +764,7 @@
     const STORAGE_KEY = "paysplit_session_user";
 
     let currentUser = null;
-    let activeScreen = "landing"; // "landing" | "auth" | "dashboard"
+    let activeScreen = "landing";
     let cameraStream = null;
     let capturedSelfieBase64 = "";
     let draftRules = [
@@ -784,9 +866,10 @@
 
     function setAuthMode(mode) {
       activeScreen = "auth";
-      const isLogin = mode === "login";
-      $("loginForm").classList.toggle("hidden", !isLogin);
-      $("registerForm").classList.toggle("hidden", isLogin);
+      $("loginForm").classList.toggle("hidden", mode !== "login");
+      $("registerForm").classList.toggle("hidden", mode !== "register");
+      $("forgotPasswordForm").classList.toggle("hidden", mode !== "forgot");
+      $("resetPasswordForm").classList.toggle("hidden", mode !== "reset");
       syncScreenVisibility();
     }
 
@@ -803,6 +886,12 @@
     $("heroGetStartedBtn").addEventListener("click", () => setAuthMode("register"));
     $("switchToRegisterLink").addEventListener("click", () => setAuthMode("register"));
     $("switchToLoginLink").addEventListener("click", () => setAuthMode("login"));
+    $("openForgotPasswordBtn").addEventListener("click", () => {
+      $("forgotEmail").value = $("loginEmail").value.trim();
+      setAuthMode("forgot");
+    });
+    $("backToLoginFromForgotBtn").addEventListener("click", () => setAuthMode("login"));
+    $("backToLoginFromResetBtn").addEventListener("click", () => setAuthMode("login"));
 
     function saveUser(user) {
       currentUser = user;
@@ -881,6 +970,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Login failed.");
         $("verificationNotice").classList.add("hidden");
+        $("resetLinkNotice").classList.add("hidden");
         saveUser(data.user);
         showToast(`Welcome back, ${data.user.full_name}.`, "success");
       } catch (err) {
@@ -888,6 +978,83 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Login";
+      }
+    });
+
+    // Forgot Password -> POST /api/auth/forgot-password
+    $("forgotPasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("forgotSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Sending link...";
+      try {
+        const emailVal = $("forgotEmail").value.trim();
+        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: emailVal }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not process reset request.");
+
+        $("resetLinkNotice").classList.remove("hidden");
+        $("resetLinkDetail").textContent = data.message || "If an account exists for that email, a reset link has been sent.";
+        if (data.reset_url) {
+          $("devResetLink").href = data.reset_url;
+          $("devResetLink").classList.remove("hidden");
+          try {
+            const parsedUrl = new URL(data.reset_url);
+            const tok = parsedUrl.searchParams.get("reset_token");
+            if (tok) $("resetTokenInput").value = tok;
+          } catch {}
+        }
+        $("loginEmail").value = emailVal;
+        showToast(data.message || "Reset instructions sent.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Reset Link";
+      }
+    });
+
+    // Reset Password -> POST /api/auth/reset-password
+    $("resetPasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newPw = $("resetNewPassword").value;
+      const confirmPw = $("resetConfirmPassword").value;
+      if (newPw !== confirmPw) {
+        showToast("New Password and Confirm New Password do not match.", "error");
+        return;
+      }
+
+      const btn = $("resetSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Updating password...";
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: $("resetTokenInput").value.trim(),
+            new_password: newPw,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not reset password.");
+
+        $("resetNewPassword").value = "";
+        $("resetConfirmPassword").value = "";
+        $("resetTokenInput").value = "";
+        $("resetLinkNotice").classList.add("hidden");
+        if (data.email) $("loginEmail").value = data.email;
+        setAuthMode("login");
+        showToast(data.message || "Password updated. You can now log in.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Update Password";
       }
     });
 
@@ -993,7 +1160,6 @@
       renderDraftRules();
     });
 
-    // Modal controls
     $("openAddRuleModalBtn").addEventListener("click", () => {
       $("addRuleModal").classList.remove("hidden");
       $("addRuleModal").classList.add("flex");
@@ -1242,8 +1408,12 @@
     (function init() {
       renderDraftRules();
       const params = new URLSearchParams(window.location.search);
-      if (params.get("verified") === "1") {
-        activeScreen = "auth";
+      const resetTok = params.get("reset_token");
+      if (resetTok) {
+        $("resetTokenInput").value = resetTok;
+        setAuthMode("reset");
+        showToast("Enter your new password below.", "info");
+      } else if (params.get("verified") === "1") {
         setAuthMode("login");
         showToast("Email verified! Log in to continue.", "success");
       }
