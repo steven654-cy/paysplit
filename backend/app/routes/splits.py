@@ -357,10 +357,10 @@ def execute_split(payload: ExecuteSplitPayload):
 
                 cur.execute(
                     """
-                    INSERT INTO journal_entries (id, user_id, reference, description)
-                    VALUES (%s, %s, %s, %s);
+                    INSERT INTO journal_entries (id, reference, description)
+                    VALUES (%s, %s, %s);
                     """,
-                    (journal_id, payload.user_id, reference, description),
+                    (journal_id, reference, description),
                 )
 
                 cur.execute(
