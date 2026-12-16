@@ -28,10 +28,9 @@ class ExecuteSplitPayload(BaseModel):
 
 
 def _ensure_user_accounts(cur, user_id: str) -> dict[str, dict]:
-    """Ensure collection/clearing and savings accounts exist and return them keyed by type."""
     cur.execute(
         """
-        SELECT id, account_type, label, balance_kobo, provider_account_ref
+        SELECT id, account_type, label, balance_kobo
         FROM accounts
         WHERE user_id = %s;
         """,
@@ -45,21 +44,19 @@ def _ensure_user_accounts(cur, user_id: str) -> dict[str, dict]:
             "account_type": r[1],
             "label": r[2],
             "balance_kobo": int(r[3] or 0),
-            "provider_account_ref": r[4],
         }
         if r[1] not in by_type:
             by_type[r[1]] = acct
 
     if "collection" not in by_type and "clearing" not in by_type:
         coll_id = str(uuid.uuid4())
-        ref = f"CLR-{user_id[:8].upper()}"
         cur.execute(
             """
-            INSERT INTO accounts (id, user_id, account_type, label, balance_kobo, provider_account_ref)
-            VALUES (%s, %s, 'collection', 'Collection / Clearing Wallet', 0, %s)
-            RETURNING id, account_type, label, balance_kobo, provider_account_ref;
+            INSERT INTO accounts (id, user_id, account_type, label, balance_kobo)
+            VALUES (%s, %s, 'collection', 'Collection / Clearing Wallet', 0)
+            RETURNING id, account_type, label, balance_kobo;
             """,
-            (coll_id, user_id, ref),
+            (coll_id, user_id),
         )
         created = cur.fetchone()
         by_type["collection"] = {
@@ -67,7 +64,6 @@ def _ensure_user_accounts(cur, user_id: str) -> dict[str, dict]:
             "account_type": created[1],
             "label": created[2],
             "balance_kobo": int(created[3] or 0),
-            "provider_account_ref": created[4],
         }
 
     if "savings" not in by_type:
@@ -76,7 +72,7 @@ def _ensure_user_accounts(cur, user_id: str) -> dict[str, dict]:
             """
             INSERT INTO accounts (id, user_id, account_type, label, balance_kobo)
             VALUES (%s, %s, 'savings', 'Automated Savings Wallet', 0)
-            RETURNING id, account_type, label, balance_kobo, provider_account_ref;
+            RETURNING id, account_type, label, balance_kobo;
             """,
             (sav_id, user_id),
         )
@@ -86,7 +82,6 @@ def _ensure_user_accounts(cur, user_id: str) -> dict[str, dict]:
             "account_type": created[1],
             "label": created[2],
             "balance_kobo": int(created[3] or 0),
-            "provider_account_ref": created[4],
         }
 
     return by_type
@@ -102,7 +97,7 @@ def list_split_rules(user_id: str):
                     SELECT id, label, account_type, split_percent
                     FROM split_rules
                     WHERE user_id = %s
-                    ORDER BY created_at ASC, id ASC;
+                    ORDER BY id ASC;
                     """,
                     (user_id,),
                 )
@@ -197,7 +192,7 @@ def execute_split(payload: ExecuteSplitPayload):
                 # 1. Idempotency check by reference
                 cur.execute(
                     """
-                    SELECT id, reference, description, metadata_json, created_at
+                    SELECT id, reference, description
                     FROM journal_entries
                     WHERE reference = %s;
                     """,
@@ -205,17 +200,11 @@ def execute_split(payload: ExecuteSplitPayload):
                 )
                 existing = cur.fetchone()
                 if existing:
-                    replay_payload = {}
-                    if existing[3]:
-                        try:
-                            replay_payload = json.loads(existing[3]) if isinstance(existing[3], str) else existing[3]
-                        except Exception:
-                            replay_payload = {}
                     return {
-                        **replay_payload,
                         "idempotent_replay": True,
                         "reference": existing[1],
                         "journal_entry_id": str(existing[0]),
+                        "description": existing[2],
                     }
 
                 # 2. Fetch user and enforce KYC verification + tiered limit
@@ -246,7 +235,7 @@ def execute_split(payload: ExecuteSplitPayload):
                     SELECT id, label, account_type, split_percent
                     FROM split_rules
                     WHERE user_id = %s
-                    ORDER BY created_at ASC, id ASC;
+                    ORDER BY id ASC;
                     """,
                     (payload.user_id,),
                 )
@@ -289,14 +278,13 @@ def execute_split(payload: ExecuteSplitPayload):
                         target_acct = savings_acct
                     else:
                         ben_id = str(uuid.uuid4())
-                        ben_ref = f"BEN-{reference[-8:]}-{rule['id'][:6].upper()}"
                         cur.execute(
                             """
-                            INSERT INTO accounts (id, user_id, account_type, label, balance_kobo, provider_account_ref)
-                            VALUES (%s, %s, 'beneficiary', %s, 0, %s)
-                            RETURNING id, account_type, label, balance_kobo, provider_account_ref;
+                            INSERT INTO accounts (id, user_id, account_type, label, balance_kobo)
+                            VALUES (%s, %s, 'beneficiary', %s, 0)
+                            RETURNING id, account_type, label, balance_kobo;
                             """,
-                            (ben_id, payload.user_id, rule["label"], ben_ref),
+                            (ben_id, payload.user_id, rule["label"]),
                         )
                         created_ben = cur.fetchone()
                         target_acct = {
@@ -304,7 +292,6 @@ def execute_split(payload: ExecuteSplitPayload):
                             "account_type": created_ben[1],
                             "label": created_ben[2],
                             "balance_kobo": int(created_ben[3] or 0),
-                            "provider_account_ref": created_ben[4],
                         }
 
                     legs.append(
@@ -339,13 +326,12 @@ def execute_split(payload: ExecuteSplitPayload):
 
                 cur.execute(
                     """
-                    INSERT INTO journal_entries (id, user_id, reference, description, metadata_json)
-                    VALUES (%s, %s, %s, %s, %s);
+                    INSERT INTO journal_entries (id, user_id, reference, description)
+                    VALUES (%s, %s, %s, %s);
                     """,
-                    (journal_id, payload.user_id, reference, description, json.dumps(result_summary)),
+                    (journal_id, payload.user_id, reference, description),
                 )
 
-                # Credit collection/clearing for incoming salary, then debit routed allocations
                 cur.execute(
                     """
                     INSERT INTO ledger_lines (id, journal_entry_id, account_id, direction, amount_kobo)
