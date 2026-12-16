@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-import json
 import uuid
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -87,6 +86,37 @@ def _ensure_user_accounts(cur, user_id: str) -> dict[str, dict]:
     return by_type
 
 
+def _resolve_target_account_id(cur, user_id: str, rule: SplitRuleItem, savings_acct: dict) -> str:
+    if rule.account_type == "savings":
+        return savings_acct["id"]
+
+    clean_label = rule.label.strip()
+    cur.execute(
+        """
+        SELECT id
+        FROM accounts
+        WHERE user_id = %s AND account_type = 'beneficiary' AND LOWER(label) = LOWER(%s)
+        LIMIT 1;
+        """,
+        (user_id, clean_label),
+    )
+    existing = cur.fetchone()
+    if existing:
+        return str(existing[0])
+
+    ben_id = str(uuid.uuid4())
+    cur.execute(
+        """
+        INSERT INTO accounts (id, user_id, account_type, label, balance_kobo)
+        VALUES (%s, %s, 'beneficiary', %s, 0)
+        RETURNING id;
+        """,
+        (ben_id, user_id, clean_label),
+    )
+    created = cur.fetchone()
+    return str(created[0])
+
+
 @router.get("/rules/{user_id}")
 def list_split_rules(user_id: str):
     try:
@@ -94,7 +124,7 @@ def list_split_rules(user_id: str):
             with conn.cursor() as cur:
                 cur.execute(
                     """
-                    SELECT id, label, account_type, split_percent
+                    SELECT id, label, account_type, split_percent, target_account_id
                     FROM split_rules
                     WHERE user_id = %s
                     ORDER BY id ASC;
@@ -109,6 +139,7 @@ def list_split_rules(user_id: str):
                 "label": r[1],
                 "account_type": r[2],
                 "split_percent": int(r[3]),
+                "target_account_id": str(r[4]) if r[4] else None,
             }
             for r in rows
         ]
@@ -139,7 +170,8 @@ def save_split_rules(payload: SaveSplitRulesPayload):
                 if not cur.fetchone():
                     raise HTTPException(status_code=404, detail="User not found.")
 
-                _ensure_user_accounts(cur, payload.user_id)
+                accounts_by_type = _ensure_user_accounts(cur, payload.user_id)
+                savings_acct = accounts_by_type["savings"]
 
                 cur.execute("DELETE FROM split_rules WHERE user_id = %s;", (payload.user_id,))
 
@@ -147,13 +179,14 @@ def save_split_rules(payload: SaveSplitRulesPayload):
                 for rule in payload.rules:
                     rule_id = str(uuid.uuid4())
                     clean_label = rule.label.strip()
+                    target_account_id = _resolve_target_account_id(cur, payload.user_id, rule, savings_acct)
                     cur.execute(
                         """
-                        INSERT INTO split_rules (id, user_id, label, account_type, split_percent)
-                        VALUES (%s, %s, %s, %s, %s)
-                        RETURNING id, label, account_type, split_percent;
+                        INSERT INTO split_rules (id, user_id, target_account_id, label, account_type, split_percent)
+                        VALUES (%s, %s, %s, %s, %s, %s)
+                        RETURNING id, label, account_type, split_percent, target_account_id;
                         """,
-                        (rule_id, payload.user_id, clean_label, rule.account_type, rule.split_percent),
+                        (rule_id, payload.user_id, target_account_id, clean_label, rule.account_type, rule.split_percent),
                     )
                     row = cur.fetchone()
                     saved.append(
@@ -162,6 +195,7 @@ def save_split_rules(payload: SaveSplitRulesPayload):
                             "label": row[1],
                             "account_type": row[2],
                             "split_percent": int(row[3]),
+                            "target_account_id": str(row[4]),
                         }
                     )
             conn.commit()
@@ -232,7 +266,7 @@ def execute_split(payload: ExecuteSplitPayload):
                 # 3. Load active split rules (1% - 100%)
                 cur.execute(
                     """
-                    SELECT id, label, account_type, split_percent
+                    SELECT id, label, account_type, split_percent, target_account_id
                     FROM split_rules
                     WHERE user_id = %s
                     ORDER BY id ASC;
@@ -252,6 +286,7 @@ def execute_split(payload: ExecuteSplitPayload):
                         "label": r[1],
                         "account_type": r[2],
                         "split_percent": int(r[3]),
+                        "target_account_id": str(r[4]) if r[4] else None,
                     }
                     for r in rule_rows
                 ]
@@ -275,31 +310,27 @@ def execute_split(payload: ExecuteSplitPayload):
                     allocated_kobo += leg_kobo
 
                     if rule["account_type"] == "savings":
-                        target_acct = savings_acct
+                        target_account_id = savings_acct["id"]
+                    elif rule["target_account_id"]:
+                        target_account_id = rule["target_account_id"]
                     else:
-                        ben_id = str(uuid.uuid4())
-                        cur.execute(
-                            """
-                            INSERT INTO accounts (id, user_id, account_type, label, balance_kobo)
-                            VALUES (%s, %s, 'beneficiary', %s, 0)
-                            RETURNING id, account_type, label, balance_kobo;
-                            """,
-                            (ben_id, payload.user_id, rule["label"]),
+                        target_account_id = _resolve_target_account_id(
+                            cur,
+                            payload.user_id,
+                            SplitRuleItem(
+                                label=rule["label"],
+                                account_type=rule["account_type"],
+                                split_percent=rule["split_percent"],
+                            ),
+                            savings_acct,
                         )
-                        created_ben = cur.fetchone()
-                        target_acct = {
-                            "id": str(created_ben[0]),
-                            "account_type": created_ben[1],
-                            "label": created_ben[2],
-                            "balance_kobo": int(created_ben[3] or 0),
-                        }
 
                     legs.append(
                         {
                             "rule_id": rule["id"],
                             "label": rule["label"],
                             "account_type": rule["account_type"],
-                            "account_id": target_acct["id"],
+                            "account_id": target_account_id,
                             "split_percent": rule["split_percent"],
                             "amount_kobo": leg_kobo,
                         }
