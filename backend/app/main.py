@@ -4,13 +4,16 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+
 from app.db import get_connection
+from app.routes.auth import router as auth_router
+from app.routes.ledger import router as ledger_router
 from app.routes.onboarding import router as onboarding_router
 from app.routes.splits import router as splits_router
-from app.routes.ledger import router as ledger_router
 
 app = FastAPI(title="PaySplit API", version="0.1.0")
 
@@ -22,6 +25,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
 app.include_router(onboarding_router)
 app.include_router(splits_router)
 app.include_router(ledger_router)
