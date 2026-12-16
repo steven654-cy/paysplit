@@ -81,10 +81,9 @@
     </div>
   </div>
 
-  <!-- AUTH VIEW (Sign Up / Email Verification / Sign In) -->
+  <!-- AUTH VIEW -->
   <main id="authSection" class="mx-auto max-w-md px-4 py-12">
     <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
-      <!-- Mode Tabs -->
       <div class="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-semibold">
         <button id="tabLogin" type="button" class="rounded-lg bg-white py-2 text-slate-900 shadow-sm">
           Sign In
@@ -94,7 +93,6 @@
         </button>
       </div>
 
-      <!-- Email Verification Pending Card -->
       <div id="verificationNotice" class="mb-6 hidden rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
         <p class="font-semibold">Verify your email to activate sign-in</p>
         <p id="verificationDetail" class="mt-1 text-xs text-amber-800"></p>
@@ -132,7 +130,7 @@
       <form id="registerForm" class="hidden space-y-4">
         <div>
           <h1 class="text-xl font-bold text-slate-900">Create your PaySplit account</h1>
-          <p class="mt-1 text-sm text-slate-500">We'll send a verification link to your email before your first login.</p>
+          <p class="mt-1 text-sm text-slate-500">Verify your email first, then configure rules and complete KYC to disburse.</p>
         </div>
 
         <div>
@@ -163,7 +161,6 @@
 
   <!-- AUTHENTICATED FINTECH DASHBOARD -->
   <main id="dashboardSection" class="mx-auto hidden max-w-6xl px-4 py-8 sm:px-6">
-    <!-- Greeting & Status Row -->
     <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div>
         <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">Personal Workspace</p>
@@ -176,11 +173,27 @@
         <span id="emailBadge" class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
           Email Verified
         </span>
-        <span id="kycBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-          KYC: Pending
+        <span id="kycBadge" class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+          KYC: PENDING
         </span>
         <button id="refreshBtn" type="button" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
           Sync Balances
+        </button>
+      </div>
+    </div>
+
+    <!-- KYC Gate Notice (Shown while KYC is not verified) -->
+    <div id="kycGateBanner" class="mb-6 hidden rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div>
+          <p class="font-semibold">KYC verification required before executing splits</p>
+          <p class="mt-0.5 text-xs text-amber-800">
+            You can set up split rules now, but disbursement is locked until your KYC status is verified.
+          </p>
+        </div>
+        <button id="quickApproveKycBtn" type="button"
+          class="w-fit rounded-xl bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-800">
+          Verify KYC Now
         </button>
       </div>
     </div>
@@ -203,12 +216,11 @@
 
     <!-- OVERVIEW TAB -->
     <section id="view-overview" class="space-y-6">
-      <!-- KPI / Balance Cards -->
       <div class="grid gap-4 sm:grid-cols-3">
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Collection Balance</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Collection / Clearing</p>
           <p id="collectionBalance" class="num-tabular mt-2 text-2xl font-extrabold text-slate-900">₦0.00</p>
-          <p id="collectionRef" class="mt-1 text-xs text-slate-500">Dedicated collection account</p>
+          <p id="collectionRef" class="mt-1 text-xs text-slate-500">Unallocated remainder stays here</p>
         </div>
 
         <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
@@ -230,7 +242,7 @@
           <div>
             <h2 class="text-base font-bold text-slate-900">Execute Salary Split</h2>
             <p class="mt-1 text-xs text-slate-500">
-              Route an incoming salary pay-in (in Naira) across your configured 100% split rules with a unique reference key.
+              Route an incoming pay-in (in Naira) with a unique reference key. Duplicate references are safely idempotent.
             </p>
           </div>
           <span id="ruleSummaryPill" class="inline-flex w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
@@ -241,12 +253,15 @@
         <form id="executeSplitForm" class="mt-4 grid gap-3 sm:grid-cols-3">
           <input id="splitAmountNaira" type="number" step="0.01" min="1" required placeholder="Salary amount (₦)"
             class="num-tabular rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
-          <input id="splitReference" type="text" required placeholder="Reference (e.g. SAL-2026-12)"
+          <input id="splitReference" type="text" required placeholder="Unique ref (e.g. SAL-2026-12-01)"
             class="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
-          <button type="submit" class="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+          <button id="executeSplitBtn" type="submit"
+            class="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50">
             Run Split
           </button>
         </form>
+
+        <div id="lastExecutionBreakdown" class="mt-4 hidden rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700"></div>
       </div>
 
       <!-- Connected Accounts Breakdown -->
@@ -264,7 +279,9 @@
         <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
             <h2 class="text-base font-bold text-slate-900">Split Rule Builder</h2>
-            <p class="mt-1 text-xs text-slate-500">Add one or more allocations. Whole percentages must sum to exactly 100%.</p>
+            <p class="mt-1 text-xs text-slate-500">
+              Total must be between 1% and 100%. Any unallocated remainder stays in your collection/clearing account.
+            </p>
           </div>
           <div class="flex items-center gap-2">
             <span id="draftTotalBadge" class="num-tabular rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
@@ -280,7 +297,7 @@
           <div id="ruleRowsContainer" class="space-y-3"></div>
           <div class="pt-2">
             <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
-              Save Split Rules (100%)
+              Save Split Rules
             </button>
           </div>
         </form>
@@ -326,7 +343,7 @@
       <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
         <div>
           <h2 class="text-base font-bold text-slate-900">Account & KYC Verification</h2>
-          <p class="mt-1 text-xs text-slate-500">Complete KYC verification to enable live disbursements.</p>
+          <p class="mt-1 text-xs text-slate-500">Complete KYC verification to unlock salary split disbursements.</p>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2 text-sm">
@@ -360,7 +377,7 @@
     let currentUser = null;
     let draftRules = [
       { label: "Emergency Savings", account_type: "savings", split_percent: 30 },
-      { label: "Rent & Bills", account_type: "beneficiary", split_percent: 70 },
+      { label: "Rent & Bills", account_type: "beneficiary", split_percent: 50 },
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -423,6 +440,8 @@
       if (!loggedIn) return;
 
       const firstName = (currentUser.full_name || "Member").split(" ")[0];
+      const isVerifiedKyc = currentUser.kyc_status === "verified";
+
       $("headerUserName").textContent = currentUser.full_name || "Member";
       $("headerUserEmail").textContent = currentUser.email || "";
       $("welcomeHeading").textContent = `Welcome back, ${firstName}`;
@@ -431,6 +450,12 @@
 
       $("emailBadge").textContent = currentUser.email_verified ? "Email Verified" : "Email Unverified";
       $("kycBadge").textContent = `KYC: ${(currentUser.kyc_status || "pending").toUpperCase()}`;
+      $("kycBadge").className = isVerifiedKyc
+        ? "inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"
+        : "inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800";
+
+      $("kycGateBanner").classList.toggle("hidden", isVerifiedKyc);
+      $("executeSplitBtn").disabled = !isVerifiedKyc;
       $("kycStatusDetail").textContent = `Current KYC status: ${currentUser.kyc_status || "pending"}`;
     }
 
@@ -448,7 +473,7 @@
       showToast("You have been signed out.", "info");
     });
 
-    // Sign Up -> /api/auth/register
+    // Sign Up -> POST /api/auth/register
     $("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = $("registerSubmitBtn");
@@ -479,7 +504,7 @@
 
         $("loginEmail").value = $("regEmail").value.trim();
         setAuthTab("login");
-        showToast("Account created! Check your email for the verification link.", "success");
+        showToast("Account created! Verify your email before signing in.", "success");
       } catch (err) {
         showToast(err.message, "error");
       } finally {
@@ -488,7 +513,7 @@
       }
     });
 
-    // Sign In -> /api/auth/login
+    // Sign In -> POST /api/auth/login
     $("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = $("loginSubmitBtn");
@@ -533,15 +558,18 @@
       });
     });
 
-    // Render Split Rule Builder Rows
+    function updateDraftBadge() {
+      const total = draftRules.reduce((acc, r) => acc + (Number(r.split_percent) || 0), 0);
+      const valid = total >= 1 && total <= 100;
+      $("draftTotalBadge").textContent = total < 100 && valid ? `Total: ${total}% (${100 - total}% unallocated)` : `Total: ${total}%`;
+      $("draftTotalBadge").className = valid
+        ? "num-tabular rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"
+        : "num-tabular rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700";
+    }
+
     function renderDraftRules() {
       const container = $("ruleRowsContainer");
-      const total = draftRules.reduce((acc, r) => acc + (Number(r.split_percent) || 0), 0);
-      $("draftTotalBadge").textContent = `Total: ${total}%`;
-      $("draftTotalBadge").className =
-        total === 100
-          ? "num-tabular rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"
-          : "num-tabular rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800";
+      updateDraftBadge();
 
       container.innerHTML = draftRules
         .map(
@@ -568,12 +596,7 @@
           const idx = Number(e.target.dataset.idx);
           const field = e.target.dataset.field;
           draftRules[idx][field] = field === "split_percent" ? parseInt(e.target.value || "0", 10) : e.target.value;
-          const newTotal = draftRules.reduce((acc, r) => acc + (Number(r.split_percent) || 0), 0);
-          $("draftTotalBadge").textContent = `Total: ${newTotal}%`;
-          $("draftTotalBadge").className =
-            newTotal === 100
-              ? "num-tabular rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"
-              : "num-tabular rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800";
+          updateDraftBadge();
         });
       });
 
@@ -587,7 +610,7 @@
     }
 
     $("addRuleRowBtn").addEventListener("click", () => {
-      draftRules.push({ label: "", account_type: "beneficiary", split_percent: 0 });
+      draftRules.push({ label: "", account_type: "beneficiary", split_percent: 10 });
       renderDraftRules();
     });
 
@@ -603,8 +626,8 @@
       }));
 
       const total = cleanedRules.reduce((sum, r) => sum + r.split_percent, 0);
-      if (total !== 100) {
-        showToast(`Split rule percentages must sum to 100% (currently ${total}%).`, "error");
+      if (total <= 0 || total > 100) {
+        showToast(`Split rule percentages must be between 1% and 100% (currently ${total}%).`, "error");
         return;
       }
 
@@ -619,7 +642,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Could not save split rules.");
-        showToast("Split rules saved (100% allocated).", "success");
+        showToast("Split rules saved.", "success");
         refreshWorkspaceData();
       } catch (err) {
         showToast(err.message, "error");
@@ -646,16 +669,31 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Split execution failed.");
-        $("splitAmountNaira").value = "";
-        $("splitReference").value = "";
-        showToast("Salary split executed and recorded in ledger.", "success");
+
+        if (data.idempotent_replay) {
+          showToast(`Reference ${data.reference} was already processed (no duplicate charge).`, "info");
+        } else {
+          const box = $("lastExecutionBreakdown");
+          const legsHtml = Array.isArray(data.legs)
+            ? data.legs.map((l) => `<li>${l.label} (${l.split_percent}%): <strong>${formatNairaFromKobo(l.amount_kobo)}</strong></li>`).join("")
+            : "";
+          box.innerHTML = `
+            <p class="font-semibold text-slate-900">Split Executed · Ref: <span class="font-mono">${data.reference}</span></p>
+            <p class="mt-1">Total: <strong>${formatNairaFromKobo(data.total_amount_kobo)}</strong> · Allocated: <strong>${formatNairaFromKobo(data.allocated_kobo)}</strong> · Remainder: <strong>${formatNairaFromKobo(data.remainder_kobo)}</strong></p>
+            ${legsHtml ? `<ul class="mt-2 list-disc pl-5 space-y-0.5">${legsHtml}</ul>` : ""}
+          `;
+          box.classList.remove("hidden");
+          $("splitAmountNaira").value = "";
+          $("splitReference").value = "";
+          showToast("Salary split executed and recorded in ledger.", "success");
+        }
+
         refreshWorkspaceData();
       } catch (err) {
         showToast(err.message, "error");
       }
     });
 
-    // Refresh Accounts, Rules, and Ledger
     async function refreshWorkspaceData() {
       if (!currentUser || !currentUser.id) return;
 
@@ -671,7 +709,7 @@
           let beneficiaryKobo = 0;
 
           accounts.forEach((a) => {
-            if (a.account_type === "collection") {
+            if (a.account_type === "collection" || a.account_type === "clearing") {
               collectionKobo += Number(a.balance_kobo || 0);
               if (a.provider_account_ref) {
                 $("collectionRef").textContent = `Ref: ${a.provider_account_ref}`;
@@ -761,7 +799,20 @@
 
     $("refreshBtn").addEventListener("click", refreshWorkspaceData);
 
-    // KYC Sync -> POST /api/onboarding/{user_id}/sync-kyc
+    async function handleApproveKyc() {
+      if (!currentUser) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/onboarding/${currentUser.id}/simulate-approve`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "KYC approval failed.");
+        currentUser.kyc_status = data.kyc_status || "verified";
+        saveUser(currentUser);
+        showToast("KYC verified! Split execution is now unlocked.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
     $("syncKycBtn").addEventListener("click", async () => {
       if (!currentUser) return;
       try {
@@ -778,22 +829,9 @@
       }
     });
 
-    // KYC Simulate Approve -> POST /api/onboarding/{user_id}/simulate-approve
-    $("approveKycBtn").addEventListener("click", async () => {
-      if (!currentUser) return;
-      try {
-        const res = await fetch(`${API_BASE}/api/onboarding/${currentUser.id}/simulate-approve`, { method: "POST" });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "KYC approval failed.");
-        currentUser.kyc_status = data.kyc_status || "verified";
-        saveUser(currentUser);
-        showToast("KYC verified!", "success");
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    });
+    $("approveKycBtn").addEventListener("click", handleApproveKyc);
+    $("quickApproveKycBtn").addEventListener("click", handleApproveKyc);
 
-    // Boot
     (function init() {
       renderDraftRules();
 
