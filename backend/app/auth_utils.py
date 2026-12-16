@@ -1,6 +1,29 @@
+import hashlib
+import hmac
 import os
+import secrets
 import smtplib
 from email.message import EmailMessage
+
+
+def generate_verification_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000).hex()
+    return f"{salt}${digest}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    try:
+        salt, expected_digest = stored_hash.split("$", 1)
+    except ValueError:
+        return False
+    actual_digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000).hex()
+    return hmac.compare_digest(actual_digest, expected_digest)
+
 
 def send_verification_email(to_email: str, full_name: str, verify_url: str) -> dict:
     smtp_host = os.getenv("SMTP_HOST", "smtp.zeptomail.com")
@@ -9,7 +32,6 @@ def send_verification_email(to_email: str, full_name: str, verify_url: str) -> d
     smtp_pass = os.getenv("SMTP_PASS", "")
     from_email = os.getenv("FROM_EMAIL", "noreply@talentnation.ai")
 
-    # Fallback if SMTP credentials aren't set yet
     if not smtp_user or not smtp_pass:
         return {
             "sent": False,
@@ -36,7 +58,6 @@ def send_verification_email(to_email: str, full_name: str, verify_url: str) -> d
             server.send_message(msg)
         return {"sent": True, "mode": "zeptomail_smtp"}
     except Exception as exc:
-        # Fallback to returning the URL so the user isn't blocked if SMTP times out
         return {
             "sent": False,
             "mode": "smtp_error_fallback",
