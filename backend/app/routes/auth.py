@@ -1,10 +1,13 @@
+from datetime import datetime, timezone
 import os
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
 from app.auth_utils import (
+    generate_reset_token,
     generate_verification_token,
     hash_password,
+    send_password_reset_email,
     send_verification_email,
     verify_password,
 )
@@ -22,6 +25,15 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=1, max_length=128)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=10, max_length=256)
+    new_password: str = Field(..., min_length=8, max_length=128)
 
 
 @router.post("/api/auth/register")
@@ -125,4 +137,74 @@ def login_user(payload: LoginRequest):
             "email_verified": email_verified,
             "kyc_status": kyc_status,
         }
+    }
+
+
+@router.post("/api/auth/forgot-password")
+def forgot_password(payload: ForgotPasswordRequest, request: Request):
+    email = payload.email.strip().lower()
+    token, expires_at = generate_reset_token()
+    reset_info = None
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, full_name FROM users WHERE LOWER(email) = %s",
+                (email,),
+            )
+            user = cur.fetchone()
+            if user:
+                cur.execute(
+                    """
+                    UPDATE users
+                    SET reset_token = %s, reset_token_expires_at = %s
+                    WHERE id = %s
+                    """,
+                    (token, expires_at, user[0]),
+                )
+                configured_base = os.getenv("APP_BASE_URL", "").strip().rstrip("/")
+                base_url = configured_base or str(request.base_url).rstrip("/")
+                reset_url = f"{base_url}/?reset_token={token}"
+                reset_info = send_password_reset_email(email, user[1] or "there", reset_url)
+        conn.commit()
+
+    response = {
+        "message": "If an account exists for that email, a password reset link has been sent."
+    }
+    if reset_info and reset_info.get("reset_url"):
+        response["reset_url"] = reset_info["reset_url"]
+    return response
+
+
+@router.post("/api/auth/reset-password")
+def reset_password(payload: ResetPasswordRequest):
+    cleaned_token = payload.token.strip()
+    now_utc = datetime.now(timezone.utc)
+    new_hash = hash_password(payload.new_password)
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE users
+                SET password_hash = %s, reset_token = NULL, reset_token_expires_at = NULL
+                WHERE reset_token = %s
+                  AND reset_token_expires_at IS NOT NULL
+                  AND reset_token_expires_at > %s
+                RETURNING id, email
+                """,
+                (new_hash, cleaned_token, now_utc),
+            )
+            updated = cur.fetchone()
+        conn.commit()
+
+    if not updated:
+        raise HTTPException(
+            status_code=400,
+            detail="This reset link is invalid or has expired. Please request a new one.",
+        )
+
+    return {
+        "message": "Your password has been updated. You can now log in.",
+        "email": updated[1],
     }
