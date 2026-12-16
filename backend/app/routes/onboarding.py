@@ -1,8 +1,10 @@
+import json
 import os
 import re
+from urllib import parse, request as urlrequest
+from urllib.error import HTTPError
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-import requests
 from app.db import get_connection
 
 router = APIRouter(prefix="/api/onboarding", tags=["KYC & Onboarding"])
@@ -14,6 +16,34 @@ class SubmitKycPayload(BaseModel):
     id_number: str = Field(..., min_length=11, max_length=11)
     liveness_confirmed: bool
     selfie_base64: str = Field(..., min_length=20)
+
+
+def _http_get_json(url: str, headers: dict, params: dict) -> tuple[bool, dict]:
+    query_str = parse.urlencode(params)
+    full_url = f"{url}?{query_str}" if query_str else url
+    req = urlrequest.Request(full_url, headers=headers, method="GET")
+    try:
+        with urlrequest.urlopen(req, timeout=10) as resp:
+            body = resp.read().decode("utf-8")
+            return 200 <= resp.status < 300, json.loads(body) if body else {}
+    except HTTPError as exc:
+        return False, {"status": exc.code}
+    except Exception as exc:
+        raise RuntimeError(str(exc))
+
+
+def _http_post_json(url: str, headers: dict, payload_obj: dict) -> tuple[bool, dict]:
+    req_headers = {**headers, "Content-Type": "application/json"}
+    data_bytes = json.dumps(payload_obj).encode("utf-8")
+    req = urlrequest.Request(url, data=data_bytes, headers=req_headers, method="POST")
+    try:
+        with urlrequest.urlopen(req, timeout=10) as resp:
+            body = resp.read().decode("utf-8")
+            return 200 <= resp.status < 300, json.loads(body) if body else {}
+    except HTTPError as exc:
+        return False, {"status": exc.code}
+    except Exception as exc:
+        raise RuntimeError(str(exc))
 
 
 @router.post("/{user_id}/submit-kyc")
@@ -47,19 +77,17 @@ def submit_kyc_with_liveness(user_id: str, payload: SubmitKycPayload):
         headers = {"AppId": app_id, "Authorization": secret_key}
         id_path = "nin" if payload.id_type == "NIN" else "bvn"
         try:
-            id_resp = requests.get(
+            id_ok, _ = _http_get_json(
                 f"https://api.dojah.io/api/v1/kyc/{id_path}",
                 headers=headers,
                 params={id_path: clean_id},
-                timeout=10,
             )
-            liveness_resp = requests.post(
+            liveness_ok, _ = _http_post_json(
                 "https://api.dojah.io/api/v1/ml/liveness",
                 headers=headers,
-                json={"image": clean_selfie},
-                timeout=10,
+                payload_obj={"image": clean_selfie},
             )
-            if not id_resp.ok or not liveness_resp.ok:
+            if not id_ok or not liveness_ok:
                 raise HTTPException(
                     status_code=400,
                     detail="KYC provider verification did not pass. Check your 11-digit NIN and live selfie.",
