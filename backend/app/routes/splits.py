@@ -49,10 +49,10 @@ def _get_or_create_account(cur, user_id: str, account_type: str, label: str) -> 
 @router.post("/rules")
 def save_split_rules(payload: SaveSplitRulesRequest):
     total_pct = sum(item.split_percent for item in payload.rules)
-    if total_pct != 100:
+    if total_pct <= 0 or total_pct > 100:
         raise HTTPException(
             status_code=400,
-            detail=f"Split rule percentages must sum to 100, got {total_pct}.",
+            detail=f"Split rule percentages must be between 1 and 100 in total, got {total_pct}.",
         )
 
     try:
@@ -62,7 +62,6 @@ def save_split_rules(payload: SaveSplitRulesRequest):
                 if not cur.fetchone():
                     raise HTTPException(status_code=404, detail="User not found.")
 
-                # Replace prior split rules for this user with the new active set
                 cur.execute(
                     "DELETE FROM split_rules WHERE user_id = %s;",
                     (payload.user_id,),
@@ -95,7 +94,12 @@ def save_split_rules(payload: SaveSplitRulesRequest):
                     )
             conn.commit()
 
-        return {"user_id": payload.user_id, "rules": created_rules}
+        return {
+            "user_id": payload.user_id,
+            "total_percent": total_pct,
+            "remainder_stays_in_collection": total_pct < 100,
+            "rules": created_rules,
+        }
     except HTTPException:
         raise
     except Exception as exc:
@@ -155,6 +159,22 @@ def execute_salary_split(payload: ExecuteSplitRequest):
                         detail="User KYC is not verified yet. Approve KYC before executing a split.",
                     )
 
+                reference = (payload.reference or "").strip() or f"SPLIT-{payload.user_id[:8]}-{payload.amount_kobo}"
+
+                # Idempotency check: if this reference already exists, return without double-executing
+                cur.execute(
+                    "SELECT id, reference FROM journal_entries WHERE reference = %s;",
+                    (reference,),
+                )
+                existing_je = cur.fetchone()
+                if existing_je:
+                    return {
+                        "journal_entry_id": str(existing_je[0]),
+                        "reference": existing_je[1],
+                        "idempotent_replay": True,
+                        "total_amount_kobo": payload.amount_kobo,
+                    }
+
                 cur.execute(
                     """
                     SELECT sr.id, sr.target_account_id, a.label, a.account_type, sr.split_percent
@@ -172,24 +192,23 @@ def execute_salary_split(payload: ExecuteSplitRequest):
                         detail="No split rules found for this user.",
                     )
 
-                # Integer kobo calculation: floor per leg, remainder assigned to first leg
+                # Integer kobo floor allocation per rule; unallocated remainder stays in clearing/collection
                 allocations = []
                 allocated_so_far = 0
-                for idx, rule in enumerate(rules):
+                for rule in rules:
                     pct = rule[4]
-                    if idx == 0:
-                        allocations.append(0)
-                    else:
-                        leg_kobo = (payload.amount_kobo * pct) // 100
-                        allocations.append(leg_kobo)
-                        allocated_so_far += leg_kobo
-                allocations[0] = payload.amount_kobo - allocated_so_far
+                    leg_kobo = (payload.amount_kobo * pct) // 100
+                    if allocated_so_far + leg_kobo > payload.amount_kobo:
+                        leg_kobo = payload.amount_kobo - allocated_so_far
+                    allocations.append(leg_kobo)
+                    allocated_so_far += leg_kobo
+
+                remainder_kobo = payload.amount_kobo - allocated_so_far
 
                 clearing_account_id = _get_or_create_account(
                     cur, payload.user_id, "clearing", "Salary Clearing"
                 )
 
-                reference = payload.reference or f"SPLIT-{payload.user_id[:8]}"
                 cur.execute(
                     """
                     INSERT INTO journal_entries (reference, description)
@@ -253,7 +272,10 @@ def execute_salary_split(payload: ExecuteSplitRequest):
         return {
             "journal_entry_id": journal_entry_id,
             "reference": je[1],
+            "idempotent_replay": False,
             "total_amount_kobo": payload.amount_kobo,
+            "allocated_kobo": allocated_so_far,
+            "remainder_kobo": remainder_kobo,
             "legs": legs_summary,
         }
     except HTTPException:
