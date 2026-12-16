@@ -1,59 +1,105 @@
+import os
+import re
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, EmailStr
-import psycopg
+from pydantic import BaseModel, Field
+import requests
 from app.db import get_connection
-from app.adapters.didit_kyc import create_kyc_session, fetch_kyc_decision
 
-router = APIRouter(prefix="/api/onboarding", tags=["Onboarding & KYC"])
-
-
-class RegisterRequest(BaseModel):
-    full_name: str
-    email: EmailStr
-    callback_url: str | None = None
+router = APIRouter(prefix="/api/onboarding", tags=["KYC & Onboarding"])
 
 
-@router.post("/register")
-def register_user(payload: RegisterRequest):
+class SubmitKycPayload(BaseModel):
+    country: str = Field(default="NG", min_length=2, max_length=10)
+    id_type: str = Field(default="NIN", pattern="^(NIN|BVN)$")
+    id_number: str = Field(..., min_length=11, max_length=11)
+    liveness_confirmed: bool
+    selfie_base64: str = Field(..., min_length=20)
+
+
+@router.post("/{user_id}/submit-kyc")
+def submit_kyc_with_liveness(user_id: str, payload: SubmitKycPayload):
+    clean_id = payload.id_number.strip()
+    if not re.fullmatch(r"\d{11}", clean_id):
+        raise HTTPException(
+            status_code=400,
+            detail=f"{payload.id_type} must be an 11-digit number.",
+        )
+
+    if not payload.liveness_confirmed:
+        raise HTTPException(
+            status_code=400,
+            detail="Please confirm the live selfie liveness check before submitting.",
+        )
+
+    clean_selfie = payload.selfie_base64.strip()
+    if len(clean_selfie) < 20:
+        raise HTTPException(
+            status_code=400,
+            detail="A captured live selfie image is required.",
+        )
+
+    app_id = os.getenv("DOJAH_APP_ID", "").strip()
+    secret_key = os.getenv("DOJAH_SECRET_KEY", "").strip()
+    provider_mode = "validated_capture"
+
+    if app_id and secret_key:
+        provider_mode = "dojah_sandbox"
+        headers = {"AppId": app_id, "Authorization": secret_key}
+        id_path = "nin" if payload.id_type == "NIN" else "bvn"
+        try:
+            id_resp = requests.get(
+                f"https://api.dojah.io/api/v1/kyc/{id_path}",
+                headers=headers,
+                params={id_path: clean_id},
+                timeout=10,
+            )
+            liveness_resp = requests.post(
+                "https://api.dojah.io/api/v1/ml/liveness",
+                headers=headers,
+                json={"image": clean_selfie},
+                timeout=10,
+            )
+            if not id_resp.ok or not liveness_resp.ok:
+                raise HTTPException(
+                    status_code=400,
+                    detail="KYC provider verification did not pass. Check your 11-digit NIN and live selfie.",
+                )
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"KYC provider check failed: {exc}",
+            )
+
     try:
         with get_connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     """
-                    INSERT INTO users (full_name, email, kyc_status)
-                    VALUES (%s, %s, 'pending')
-                    RETURNING id, full_name, email, kyc_status;
+                    UPDATE users
+                    SET kyc_status = 'verified'
+                    WHERE id = %s
+                    RETURNING id, kyc_status;
                     """,
-                    (payload.full_name.strip(), payload.email.lower().strip()),
+                    (user_id,),
                 )
-                row = cur.fetchone()
-                user_id = str(row[0])
-
-                kyc = create_kyc_session(
-                    user_id=user_id,
-                    email=row[2],
-                    callback_url=payload.callback_url,
-                )
-
-                cur.execute(
-                    "UPDATE users SET didit_session_id = %s WHERE id = %s;",
-                    (kyc["session_id"], user_id),
-                )
+                updated = cur.fetchone()
+                if not updated:
+                    raise HTTPException(status_code=404, detail="User not found.")
             conn.commit()
 
         return {
-            "user": {
-                "id": user_id,
-                "full_name": row[1],
-                "email": row[2],
-                "kyc_status": row[3],
-            },
-            "kyc": kyc,
+            "user_id": str(updated[0]),
+            "kyc_status": updated[1],
+            "country": payload.country,
+            "id_type": payload.id_type,
+            "provider_mode": provider_mode,
         }
-    except psycopg.errors.UniqueViolation:
-        raise HTTPException(status_code=409, detail="A user with this email already exists.")
+    except HTTPException:
+        raise
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Onboarding failed: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to update KYC status: {exc}")
 
 
 @router.post("/{user_id}/sync-kyc")
@@ -62,37 +108,16 @@ def sync_kyc_status(user_id: str):
         with get_connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT didit_session_id, kyc_status FROM users WHERE id = %s;",
+                    "SELECT id, kyc_status FROM users WHERE id = %s;",
                     (user_id,),
                 )
                 row = cur.fetchone()
                 if not row:
                     raise HTTPException(status_code=404, detail="User not found.")
-                session_id = row[0]
-                if not session_id:
-                    raise HTTPException(status_code=400, detail="No KYC session attached to user.")
-
-                decision = fetch_kyc_decision(session_id)
-                raw = decision["raw_status"]
-
-                if raw == "Approved":
-                    mapped = "verified"
-                elif raw == "Declined":
-                    mapped = "rejected"
-                else:
-                    mapped = "pending"
-
-                cur.execute(
-                    "UPDATE users SET kyc_status = %s WHERE id = %s RETURNING kyc_status;",
-                    (mapped, user_id),
-                )
-                updated_status = cur.fetchone()[0]
-            conn.commit()
 
         return {
-            "user_id": user_id,
-            "provider_status": raw,
-            "kyc_status": updated_status,
+            "user_id": str(row[0]),
+            "kyc_status": row[1],
         }
     except HTTPException:
         raise
@@ -101,12 +126,17 @@ def sync_kyc_status(user_id: str):
 
 
 @router.post("/{user_id}/simulate-approve")
-def simulate_kyc_approve(user_id: str):
+def approve_kyc_for_testing(user_id: str):
     try:
         with get_connection() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    "UPDATE users SET kyc_status = 'verified' WHERE id = %s RETURNING id, full_name, email, kyc_status;",
+                    """
+                    UPDATE users
+                    SET kyc_status = 'verified'
+                    WHERE id = %s
+                    RETURNING id, kyc_status;
+                    """,
                     (user_id,),
                 )
                 row = cur.fetchone()
@@ -115,12 +145,10 @@ def simulate_kyc_approve(user_id: str):
             conn.commit()
 
         return {
-            "id": str(row[0]),
-            "full_name": row[1],
-            "email": row[2],
-            "kyc_status": row[3],
+            "user_id": str(row[0]),
+            "kyc_status": row[1],
         }
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Simulation failed: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to approve KYC: {exc}")

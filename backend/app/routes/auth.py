@@ -1,3 +1,4 @@
+import os
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
@@ -46,9 +47,10 @@ async def register_user(payload: RegisterRequest, request: Request):
             user = cur.fetchone()
         conn.commit()
 
-    base_url = str(request.base_url).rstrip("/")
+    configured_base = os.getenv("APP_BASE_URL", "").strip().rstrip("/")
+    base_url = configured_base or str(request.base_url).rstrip("/")
     verify_url = f"{base_url}/api/auth/verify?token={token}"
-    mail_status = await send_verification_email(email, payload.full_name.strip(), verify_url)
+    mail_status = send_verification_email(email, payload.full_name.strip(), verify_url)
 
     return {
         "user": {

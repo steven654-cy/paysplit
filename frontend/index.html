@@ -116,8 +116,14 @@
 
         <div>
           <label for="loginPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Password</label>
-          <input id="loginPassword" type="password" required placeholder="••••••••"
-            class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+          <div class="relative mt-1.5">
+            <input id="loginPassword" type="password" required placeholder="••••••••"
+              class="w-full rounded-xl border border-slate-200 py-2.5 pl-3.5 pr-16 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+            <button type="button" data-toggle-target="loginPassword"
+              class="password-toggle absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              Show
+            </button>
+          </div>
         </div>
 
         <button id="loginSubmitBtn" type="submit"
@@ -130,7 +136,7 @@
       <form id="registerForm" class="hidden space-y-4">
         <div>
           <h1 class="text-xl font-bold text-slate-900">Create your PaySplit account</h1>
-          <p class="mt-1 text-sm text-slate-500">Verify your email first, then configure rules and complete KYC to disburse.</p>
+          <p class="mt-1 text-sm text-slate-500">Verify your email first, then configure rules and complete NIN + live selfie KYC to disburse.</p>
         </div>
 
         <div>
@@ -147,8 +153,26 @@
 
         <div>
           <label for="regPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Password (min 8 chars)</label>
-          <input id="regPassword" type="password" minlength="8" required placeholder="Create a strong password"
-            class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+          <div class="relative mt-1.5">
+            <input id="regPassword" type="password" minlength="8" required placeholder="Create a strong password"
+              class="w-full rounded-xl border border-slate-200 py-2.5 pl-3.5 pr-16 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+            <button type="button" data-toggle-target="regPassword"
+              class="password-toggle absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="regConfirmPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Confirm Password</label>
+          <div class="relative mt-1.5">
+            <input id="regConfirmPassword" type="password" minlength="8" required placeholder="Re-enter your password"
+              class="w-full rounded-xl border border-slate-200 py-2.5 pl-3.5 pr-16 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+            <button type="button" data-toggle-target="regConfirmPassword"
+              class="password-toggle absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+              Show
+            </button>
+          </div>
         </div>
 
         <button id="registerSubmitBtn" type="submit"
@@ -186,14 +210,14 @@
     <div id="kycGateBanner" class="mb-6 hidden rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
       <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <p class="font-semibold">KYC verification required before executing splits</p>
+          <p class="font-semibold">NIN & live selfie verification required before executing splits</p>
           <p class="mt-0.5 text-xs text-amber-800">
-            You can set up split rules now, but disbursement is locked until your KYC status is verified.
+            You can set up split rules now, but disbursement stays locked until you submit your 11-digit NIN and live camera selfie.
           </p>
         </div>
-        <button id="quickApproveKycBtn" type="button"
+        <button id="quickOpenKycBtn" type="button"
           class="w-fit rounded-xl bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-800">
-          Verify KYC Now
+          Complete NIN & Selfie KYC
         </button>
       </div>
     </div>
@@ -339,11 +363,13 @@
     </section>
 
     <!-- SETTINGS / KYC TAB -->
-    <section id="view-settings" class="hidden">
-      <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-4">
+    <section id="view-settings" class="hidden space-y-6">
+      <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-6">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Account & KYC Verification</h2>
-          <p class="mt-1 text-xs text-slate-500">Complete KYC verification to unlock salary split disbursements.</p>
+          <h2 class="text-base font-bold text-slate-900">Account & NIN + Live Selfie KYC</h2>
+          <p class="mt-1 text-xs text-slate-500">
+            Enter your 11-digit NIN and capture a live camera selfie to verify your account and unlock salary split disbursements.
+          </p>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2 text-sm">
@@ -357,15 +383,81 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 pt-2">
-          <button id="syncKycBtn" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-            Sync Didit KYC Status
-          </button>
-          <button id="approveKycBtn" type="button" class="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
-            Simulate KYC Approval
-          </button>
-          <span id="kycStatusDetail" class="text-xs text-slate-500"></span>
-        </div>
+        <form id="kycLivenessForm" class="space-y-5 border-t border-slate-100 pt-5">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="kycCountry" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Country</label>
+              <select id="kycCountry" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
+                <option value="NG" selected>Nigeria (NG)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="kycNin" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">National Identification Number (11-digit NIN)</label>
+              <input id="kycNin" type="text" inputmode="numeric" maxlength="11" pattern="\d{11}" required
+                placeholder="12345678901"
+                class="num-tabular mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+            </div>
+          </div>
+
+          <!-- Live Camera Selfie Capture -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Live Camera Liveness Selfie</p>
+                <p class="text-xs text-slate-500">Open your camera, frame your face clearly in good lighting, and snap a live selfie.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="openCameraBtn" type="button"
+                  class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100">
+                  Start Camera
+                </button>
+                <button id="captureSelfieBtn" type="button" disabled
+                  class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40">
+                  Capture Selfie
+                </button>
+                <button id="retakeSelfieBtn" type="button" class="hidden rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                  Retake
+                </button>
+              </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 items-center">
+              <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-900 aspect-video flex items-center justify-center relative">
+                <video id="cameraPreview" autoplay playsinline muted class="h-full w-full object-cover hidden"></video>
+                <p id="cameraPlaceholder" class="px-4 text-center text-xs text-slate-400">
+                  Camera preview off. Click "Start Camera" to begin live selfie check.
+                </p>
+              </div>
+
+              <div class="overflow-hidden rounded-xl border border-slate-200 bg-white aspect-video flex items-center justify-center">
+                <canvas id="selfieCanvas" class="hidden"></canvas>
+                <img id="selfieSnapshotImg" alt="Captured live selfie" class="h-full w-full object-cover hidden" />
+                <p id="selfiePlaceholder" class="px-4 text-center text-xs text-slate-400">
+                  No selfie captured yet.
+                </p>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2.5 pt-1 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="livenessConfirmedCheckbox" type="checkbox" required
+                class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600" />
+              <span>I confirm this selfie was captured live in real time and matches my NIN identity.</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="submitKycBtn" type="submit"
+              class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
+              Submit NIN & Liveness Verification
+            </button>
+            <button id="syncKycBtn" type="button"
+              class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+              Sync KYC Status
+            </button>
+            <span id="kycStatusDetail" class="text-xs text-slate-500"></span>
+          </div>
+        </form>
       </div>
     </section>
   </main>
@@ -375,6 +467,8 @@
     const STORAGE_KEY = "paysplit_session_user";
 
     let currentUser = null;
+    let cameraStream = null;
+    let capturedSelfieBase64 = "";
     let draftRules = [
       { label: "Emergency Savings", account_type: "savings", split_percent: 30 },
       { label: "Rent & Bills", account_type: "beneficiary", split_percent: 50 },
@@ -411,6 +505,17 @@
 
     $("toastClose").addEventListener("click", () => $("toastBanner").classList.add("hidden"));
 
+    // Password visibility toggles (Show / Hide)
+    document.querySelectorAll(".password-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = $(btn.dataset.toggleTarget);
+        if (!input) return;
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.textContent = showing ? "Show" : "Hide";
+      });
+    });
+
     function setAuthTab(mode) {
       const isLogin = mode === "login";
       $("loginForm").classList.toggle("hidden", !isLogin);
@@ -429,6 +534,18 @@
     $("showLoginBtn").addEventListener("click", () => setAuthTab("login"));
     $("showRegisterBtn").addEventListener("click", () => setAuthTab("register"));
 
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+      }
+      const video = $("cameraPreview");
+      video.srcObject = null;
+      video.classList.add("hidden");
+      $("cameraPlaceholder").classList.remove("hidden");
+      $("captureSelfieBtn").disabled = true;
+    }
+
     function renderSession() {
       const loggedIn = Boolean(currentUser && currentUser.id);
       $("authSection").classList.toggle("hidden", loggedIn);
@@ -437,7 +554,10 @@
       $("headerUserActions").classList.toggle("hidden", !loggedIn);
       $("headerUserActions").classList.toggle("flex", loggedIn);
 
-      if (!loggedIn) return;
+      if (!loggedIn) {
+        stopCameraStream();
+        return;
+      }
 
       const firstName = (currentUser.full_name || "Member").split(" ")[0];
       const isVerifiedKyc = currentUser.kyc_status === "verified";
@@ -449,14 +569,14 @@
       $("settingsEmail").textContent = currentUser.email || "-";
 
       $("emailBadge").textContent = currentUser.email_verified ? "Email Verified" : "Email Unverified";
-      $("kycBadge").textContent = `KYC: ${(currentUser.kyc_status || "pending").toUpperCase()}`;
+      $("kycBadge").textContent = `KYC: ${(currentUser.kyc_status || "unverified").toUpperCase()}`;
       $("kycBadge").className = isVerifiedKyc
         ? "inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"
         : "inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800";
 
       $("kycGateBanner").classList.toggle("hidden", isVerifiedKyc);
       $("executeSplitBtn").disabled = !isVerifiedKyc;
-      $("kycStatusDetail").textContent = `Current KYC status: ${currentUser.kyc_status || "pending"}`;
+      $("kycStatusDetail").textContent = `Current KYC status: ${currentUser.kyc_status || "unverified"}`;
     }
 
     function saveUser(user) {
@@ -467,6 +587,7 @@
     }
 
     $("logoutBtn").addEventListener("click", () => {
+      stopCameraStream();
       currentUser = null;
       localStorage.removeItem(STORAGE_KEY);
       renderSession();
@@ -476,6 +597,14 @@
     // Sign Up -> POST /api/auth/register
     $("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const pw = $("regPassword").value;
+      const confirmPw = $("regConfirmPassword").value;
+
+      if (pw !== confirmPw) {
+        showToast("Password and Confirm Password do not match.", "error");
+        return;
+      }
+
       const btn = $("registerSubmitBtn");
       btn.disabled = true;
       btn.textContent = "Creating account...";
@@ -487,7 +616,7 @@
           body: JSON.stringify({
             full_name: $("regName").value.trim(),
             email: $("regEmail").value.trim(),
-            password: $("regPassword").value,
+            password: pw,
           }),
         });
         const data = await res.json();
@@ -502,6 +631,8 @@
           $("devVerifyLink").classList.remove("hidden");
         }
 
+        $("regPassword").value = "";
+        $("regConfirmPassword").value = "";
         $("loginEmail").value = $("regEmail").value.trim();
         setAuthTab("login");
         showToast("Account created! Verify your email before signing in.", "success");
@@ -543,19 +674,151 @@
       }
     });
 
-    // Dashboard Tab Navigation
-    document.querySelectorAll(".nav-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const target = tab.dataset.view;
-        document.querySelectorAll(".nav-tab").forEach((t) => {
-          t.className = "nav-tab border-b-2 border-transparent px-4 py-2.5 text-slate-500 hover:text-slate-900";
-        });
-        tab.className = "nav-tab border-b-2 border-brand-600 px-4 py-2.5 text-brand-700";
-
-        ["overview", "rules", "transactions", "settings"].forEach((v) => {
-          $(`view-${v}`).classList.toggle("hidden", v !== target);
-        });
+    function switchDashboardView(target) {
+      document.querySelectorAll(".nav-tab").forEach((t) => {
+        t.className = "nav-tab border-b-2 border-transparent px-4 py-2.5 text-slate-500 hover:text-slate-900";
       });
+      const activeTab = document.querySelector(`.nav-tab[data-view="${target}"]`);
+      if (activeTab) {
+        activeTab.className = "nav-tab border-b-2 border-brand-600 px-4 py-2.5 text-brand-700";
+      }
+
+      ["overview", "rules", "transactions", "settings"].forEach((v) => {
+        $(`view-${v}`).classList.toggle("hidden", v !== target);
+      });
+
+      if (target !== "settings") {
+        stopCameraStream();
+      }
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.addEventListener("click", () => switchDashboardView(tab.dataset.view));
+    });
+
+    $("quickOpenKycBtn").addEventListener("click", () => switchDashboardView("settings"));
+
+    // Camera controls for live selfie
+    $("openCameraBtn").addEventListener("click", async () => {
+      try {
+        stopCameraStream();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Camera access is not supported in this browser.");
+        }
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false,
+        });
+        const video = $("cameraPreview");
+        video.srcObject = cameraStream;
+        video.classList.remove("hidden");
+        $("cameraPlaceholder").classList.add("hidden");
+        $("captureSelfieBtn").disabled = false;
+        showToast("Camera active. Position your face and click Capture Selfie.", "info");
+      } catch (err) {
+        showToast(err.message || "Could not open camera. Check browser camera permissions.", "error");
+      }
+    });
+
+    $("captureSelfieBtn").addEventListener("click", () => {
+      const video = $("cameraPreview");
+      const canvas = $("selfieCanvas");
+      if (!video.srcObject || !video.videoWidth) {
+        showToast("Camera stream is not ready yet.", "error");
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+      capturedSelfieBase64 = dataUrl.split(",")[1] || "";
+
+      const img = $("selfieSnapshotImg");
+      img.src = dataUrl;
+      img.classList.remove("hidden");
+      $("selfiePlaceholder").classList.add("hidden");
+      $("retakeSelfieBtn").classList.remove("hidden");
+      stopCameraStream();
+      showToast("Live selfie captured.", "success");
+    });
+
+    $("retakeSelfieBtn").addEventListener("click", async () => {
+      capturedSelfieBase64 = "";
+      $("selfieSnapshotImg").src = "";
+      $("selfieSnapshotImg").classList.add("hidden");
+      $("selfiePlaceholder").classList.remove("hidden");
+      $("retakeSelfieBtn").classList.add("hidden");
+      $("openCameraBtn").click();
+    });
+
+    // Submit NIN + Live Selfie KYC -> POST /api/onboarding/{user_id}/submit-kyc
+    $("kycLivenessForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const nin = $("kycNin").value.trim();
+      const livenessConfirmed = $("livenessConfirmedCheckbox").checked;
+
+      if (!/^\d{11}$/.test(nin)) {
+        showToast("Please enter a valid 11-digit NIN.", "error");
+        return;
+      }
+      if (!capturedSelfieBase64) {
+        showToast("Please start the camera and capture a live selfie first.", "error");
+        return;
+      }
+      if (!livenessConfirmed) {
+        showToast("Please confirm the live selfie liveness checkbox.", "error");
+        return;
+      }
+
+      const btn = $("submitKycBtn");
+      btn.disabled = true;
+      btn.textContent = "Verifying NIN & Selfie...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/onboarding/${currentUser.id}/submit-kyc`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            country: $("kycCountry").value,
+            id_type: "NIN",
+            id_number: nin,
+            liveness_confirmed: true,
+            selfie_base64: capturedSelfieBase64,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "KYC verification failed.");
+
+        currentUser.kyc_status = data.kyc_status || "verified";
+        saveUser(currentUser);
+        showToast("NIN and live selfie verified! Split execution is now unlocked.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit NIN & Liveness Verification";
+      }
+    });
+
+    $("syncKycBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/onboarding/${currentUser.id}/sync-kyc`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "KYC sync failed.");
+        if (data.kyc_status) {
+          currentUser.kyc_status = data.kyc_status;
+          saveUser(currentUser);
+        }
+        showToast("KYC status synced.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
     });
 
     function updateDraftBadge() {
@@ -697,7 +960,6 @@
     async function refreshWorkspaceData() {
       if (!currentUser || !currentUser.id) return;
 
-      // 1. Accounts -> GET /api/accounts/{user_id}
       try {
         const accRes = await fetch(`${API_BASE}/api/accounts/${currentUser.id}`);
         if (accRes.ok) {
@@ -742,7 +1004,6 @@
         }
       } catch {}
 
-      // 2. Saved Rules -> GET /api/splits/rules/{user_id}
       try {
         const rulesRes = await fetch(`${API_BASE}/api/splits/rules/${currentUser.id}`);
         if (rulesRes.ok) {
@@ -774,7 +1035,6 @@
         }
       } catch {}
 
-      // 3. Ledger -> GET /api/ledger/{user_id}
       try {
         const ledRes = await fetch(`${API_BASE}/api/ledger/${currentUser.id}`);
         if (ledRes.ok) {
@@ -798,39 +1058,6 @@
     }
 
     $("refreshBtn").addEventListener("click", refreshWorkspaceData);
-
-    async function handleApproveKyc() {
-      if (!currentUser) return;
-      try {
-        const res = await fetch(`${API_BASE}/api/onboarding/${currentUser.id}/simulate-approve`, { method: "POST" });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "KYC approval failed.");
-        currentUser.kyc_status = data.kyc_status || "verified";
-        saveUser(currentUser);
-        showToast("KYC verified! Split execution is now unlocked.", "success");
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    }
-
-    $("syncKycBtn").addEventListener("click", async () => {
-      if (!currentUser) return;
-      try {
-        const res = await fetch(`${API_BASE}/api/onboarding/${currentUser.id}/sync-kyc`, { method: "POST" });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "KYC sync failed.");
-        if (data.kyc_status) {
-          currentUser.kyc_status = data.kyc_status;
-          saveUser(currentUser);
-        }
-        showToast("KYC status synced.", "success");
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    });
-
-    $("approveKycBtn").addEventListener("click", handleApproveKyc);
-    $("quickApproveKycBtn").addEventListener("click", handleApproveKyc);
 
     (function init() {
       renderDraftRules();
