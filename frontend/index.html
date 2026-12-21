@@ -34,40 +34,42 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#f8faf9] text-slate-900 font-sans antialiased">
+<body class="min-h-screen bg-[#f8faf9] text-slate-900 font-sans antialiased overflow-x-hidden">
   <!-- Top Header -->
   <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left">
-        <span class="text-xl font-extrabold tracking-tight text-brand-700">PaySplit</span>
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-3.5">
+      <button id="brandHomeBtn" type="button" class="flex shrink-0 items-center gap-2 text-left">
+        <span class="text-lg font-extrabold tracking-tight text-brand-700 whitespace-nowrap sm:text-xl">PaySplit</span>
       </button>
 
-      <!-- Logged-out landing/auth actions -->
-      <div id="landingNavLinks" class="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-        <a href="#how-it-works" class="hover:text-slate-900">How It Works</a>
-        <a href="#see-in-action" class="hover:text-slate-900">Features</a>
-        <a href="#see-in-action" class="hover:text-slate-900">Preview</a>
-      </div>
+      <!-- Desktop-only landing links (hidden on mobile/tablet to prevent crowding) -->
+      <nav id="landingNavLinks" class="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex">
+        <a href="#how-it-works" class="whitespace-nowrap hover:text-slate-900">How It Works</a>
+        <a href="#see-in-action" class="whitespace-nowrap hover:text-slate-900">Features</a>
+        <a href="#see-in-action" class="whitespace-nowrap hover:text-slate-900">Preview</a>
+      </nav>
 
-      <div id="headerAuthActions" class="flex items-center gap-2.5">
+      <!-- Logged-out actions -->
+      <div id="headerAuthActions" class="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
         <button id="showLoginBtn" type="button"
-          class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 whitespace-nowrap hover:bg-slate-50 sm:px-4 sm:py-2 sm:text-sm">
           Login
         </button>
         <button id="showRegisterBtn" type="button"
-          class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">
+          class="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm whitespace-nowrap hover:bg-brand-700 sm:px-4 sm:py-2 sm:text-sm">
           Get Started
         </button>
       </div>
 
       <!-- Logged-in header user badge -->
-      <div id="headerUserActions" class="hidden items-center gap-3">
-        <span id="headerUserGreeting" class="hidden text-sm font-medium text-slate-600 sm:inline">Hi, Member</span>
-        <span id="headerUserAvatar" class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+      <div id="headerUserActions" class="hidden shrink-0 items-center gap-2 sm:gap-3">
+        <span id="headerUserGreeting" class="hidden text-sm font-medium text-slate-600 md:inline">Hi, Member</span>
+        <button id="headerProfileBtn" type="button" title="Open Profile"
+          class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 hover:bg-brand-200">
           P
-        </span>
+        </button>
         <button id="logoutBtn" type="button"
-          class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 whitespace-nowrap hover:bg-slate-50 sm:px-3">
           Logout
         </button>
       </div>
@@ -84,17 +86,17 @@
 
   <!-- LANDING VIEW -->
   <main id="landingSection">
-    <section class="mx-auto max-w-4xl px-4 pt-16 pb-16 text-center sm:px-6">
-      <span class="inline-flex rounded-full bg-brand-50 border border-brand-200/80 px-3.5 py-1 text-xs font-semibold text-brand-700">
+    <section class="mx-auto max-w-4xl px-4 pt-12 pb-14 text-center sm:px-6 sm:pt-16 sm:pb-16">
+      <span class="inline-flex rounded-full border border-brand-200/80 bg-brand-50 px-3.5 py-1 text-xs font-semibold text-brand-700">
         Fintech · Automated Salary Splitting
       </span>
-      <h1 class="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">
+      <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-6xl">
         Your salary splits itself before you spend it.
       </h1>
-      <p class="mx-auto mt-4 max-w-xl text-base text-slate-500 sm:text-lg">
+      <p class="mx-auto mt-4 max-w-xl text-sm text-slate-500 sm:text-lg">
         Set your rules once. Every payday, PaySplit routes money to your savings, your family, and your bills — automatically.
       </p>
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
         <button id="heroGetStartedBtn" type="button"
           class="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">
           Get Started Free
@@ -108,13 +110,13 @@
     </section>
 
     <!-- 3-Step Strip -->
-    <section id="how-it-works" class="border-y border-slate-200/70 bg-[#f3f6f4] py-14">
+    <section id="how-it-works" class="border-y border-slate-200/70 bg-[#f3f6f4] py-12 sm:py-14">
       <div class="mx-auto max-w-5xl px-4 sm:px-6">
         <p class="text-center text-xs font-bold uppercase tracking-widest text-brand-700">A Simpler Payday</p>
         <h2 class="mt-2 text-center text-2xl font-extrabold text-slate-900 sm:text-3xl">Your money, already in motion.</h2>
         <p class="mt-1.5 text-center text-sm text-slate-500">Three steps to a payday that works for you.</p>
 
-        <div class="mt-9 grid gap-4 sm:grid-cols-3">
+        <div class="mt-8 grid gap-4 sm:grid-cols-3">
           <div class="rounded-xl border border-slate-200/80 bg-white p-5">
             <span class="inline-block rounded bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-700">01</span>
             <h3 class="mt-3 text-sm font-bold text-slate-900">Set Salary</h3>
@@ -135,7 +137,7 @@
     </section>
 
     <!-- Preview Card Section -->
-    <section id="see-in-action" class="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+    <section id="see-in-action" class="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
       <div class="grid items-center gap-8 md:grid-cols-2">
         <div>
           <p class="text-xs font-bold uppercase tracking-widest text-brand-700">See It In Action</p>
@@ -148,7 +150,7 @@
           </span>
         </div>
 
-        <div class="rounded-2xl border border-brand-100 bg-brand-50/70 p-6">
+        <div class="rounded-2xl border border-brand-100 bg-brand-50/70 p-4 sm:p-6">
           <div class="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
             <div class="flex items-center justify-between">
               <span class="text-xs font-medium text-slate-500">Sample Salary</span>
@@ -192,25 +194,24 @@
   </main>
 
   <!-- SPLIT-SCREEN AUTH VIEW -->
-  <main id="authSection" class="hidden min-h-[calc(100vh-61px)] grid-cols-1 lg:grid-cols-12">
-    <!-- Left Green Brand Panel -->
-    <aside class="flex flex-col justify-between bg-brand-700 px-6 py-10 text-white lg:col-span-5 lg:px-10">
+  <main id="authSection" class="hidden min-h-[calc(100vh-57px)] grid-cols-1 lg:grid-cols-12">
+    <aside class="flex flex-col justify-between bg-brand-700 px-6 py-8 text-white lg:col-span-5 lg:px-10 lg:py-10">
       <div>
         <span class="text-lg font-extrabold tracking-tight">PaySplit</span>
-        <p class="mt-10 text-[11px] font-bold uppercase tracking-widest text-brand-100">A Better Way To Payday</p>
-        <h2 class="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">
+        <p class="mt-6 text-[11px] font-bold uppercase tracking-widest text-brand-100 lg:mt-10">A Better Way To Payday</p>
+        <h2 class="mt-2 text-2xl font-extrabold leading-tight sm:text-4xl">
           Stop spending your salary by mistake.
         </h2>
-        <p class="mt-3 text-sm leading-relaxed text-brand-100">
+        <p class="mt-2.5 text-sm leading-relaxed text-brand-100">
           Give every naira a purpose before payday even begins.
         </p>
 
-        <div class="mt-8 rounded-2xl bg-brand-800/70 p-5">
+        <div class="mt-6 rounded-2xl bg-brand-800/70 p-4 sm:p-5 lg:mt-8">
           <div class="flex items-center gap-4">
-            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-brand-100/90 text-xs font-bold">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-brand-100/90 text-xs font-bold sm:h-16 sm:w-16">
               100%
             </div>
-            <div class="text-xs space-y-1">
+            <div class="space-y-1 text-xs">
               <p class="font-bold text-white">A plan for every naira.</p>
               <p class="text-brand-100">• Savings wallet</p>
               <p class="text-brand-100">• Beneficiaries</p>
@@ -220,11 +221,10 @@
         </div>
       </div>
 
-      <p class="mt-10 text-xs text-brand-100/80">A little planning goes a long way.</p>
+      <p class="mt-6 text-xs text-brand-100/80 lg:mt-10">A little planning goes a long way.</p>
     </aside>
 
-    <!-- Right Form Panel -->
-    <div class="flex items-center justify-center bg-white px-4 py-12 lg:col-span-7 sm:px-8">
+    <div class="flex items-center justify-center bg-white px-4 py-10 lg:col-span-7 sm:px-8 sm:py-12">
       <div class="w-full max-w-md">
         <div id="verificationNotice" class="mb-6 hidden rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
           <p class="font-semibold">Verify your email to activate sign-in</p>
@@ -420,38 +420,38 @@
   </main>
 
   <!-- SIDEBAR DASHBOARD SHELL -->
-  <div id="dashboardShell" class="mx-auto hidden max-w-7xl px-4 py-6 sm:px-6">
-    <div class="grid gap-6 md:grid-cols-12">
-      <!-- Left Sidebar -->
+  <div id="dashboardShell" class="mx-auto hidden max-w-7xl px-3 py-5 sm:px-6 sm:py-6">
+    <div class="grid gap-5 md:grid-cols-12 md:gap-6">
       <aside class="md:col-span-3 lg:col-span-2">
         <nav class="flex gap-1 overflow-x-auto rounded-xl border border-slate-200/80 bg-white p-2 md:flex-col md:space-y-1">
           <button data-view="overview" type="button"
-            class="side-nav-btn flex items-center gap-2.5 rounded-lg bg-brand-50 px-3 py-2 text-left text-sm font-semibold text-brand-700 whitespace-nowrap">
+            class="side-nav-btn flex shrink-0 items-center gap-2.5 rounded-lg bg-brand-50 px-3 py-2 text-left text-sm font-semibold text-brand-700 whitespace-nowrap">
             <span>Dashboard</span>
           </button>
           <button data-view="rules" type="button"
-            class="side-nav-btn flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">
+            class="side-nav-btn flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 whitespace-nowrap hover:bg-slate-50 hover:text-slate-900">
             <span>My Rules</span>
           </button>
           <button data-view="transactions" type="button"
-            class="side-nav-btn flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">
+            class="side-nav-btn flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 whitespace-nowrap hover:bg-slate-50 hover:text-slate-900">
             <span>History</span>
           </button>
+          <button data-view="profile" type="button"
+            class="side-nav-btn flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 whitespace-nowrap hover:bg-slate-50 hover:text-slate-900">
+            <span>Profile</span>
+          </button>
           <button data-view="settings" type="button"
-            class="side-nav-btn flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">
-            <span>Settings</span>
+            class="side-nav-btn flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 whitespace-nowrap hover:bg-slate-50 hover:text-slate-900">
+            <span>KYC Settings</span>
           </button>
         </nav>
       </aside>
 
-      <!-- Main Workspace Column -->
-      <main class="space-y-6 md:col-span-9 lg:col-span-10">
+      <main class="min-w-0 space-y-6 md:col-span-9 lg:col-span-10">
         <!-- Top Greeting + Status Row -->
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h1 id="welcomeHeading" class="text-2xl font-extrabold tracking-tight text-slate-900">
-              Good morning
-            </h1>
+            <h1 id="welcomeHeading" class="text-2xl font-extrabold tracking-tight text-slate-900">Good morning</h1>
             <p class="text-xs text-slate-500">Automated salary routing &amp; double-entry ledger</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -474,14 +474,14 @@
             </div>
             <button id="quickOpenKycBtn" type="button"
               class="w-fit rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-700">
-              Verify in Settings
+              Verify in KYC Settings
             </button>
           </div>
         </div>
 
         <!-- VIEW 1: DASHBOARD OVERVIEW -->
         <section id="view-overview" class="space-y-6">
-          <div class="rounded-2xl border border-brand-100 bg-brand-50/70 p-6">
+          <div class="rounded-2xl border border-brand-100 bg-brand-50/70 p-5 sm:p-6">
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <p class="text-xs font-semibold text-brand-800">Incoming Salary Input</p>
@@ -514,7 +514,7 @@
             <div id="lastExecutionBreakdown" class="mt-4 hidden rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-700"></div>
           </div>
 
-          <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 class="text-base font-bold text-slate-900">Split Preview</h2>
             <p class="mt-0.5 text-xs text-slate-500">Live allocation breakdown based on your saved rules and entered salary.</p>
             <div id="splitPreviewRows" class="mt-4 space-y-2.5 text-sm">
@@ -538,7 +538,7 @@
           </div>
 
           <div class="grid gap-6 lg:grid-cols-2">
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-900">Recent Activity</h3>
                 <button id="viewAllHistoryBtn" type="button" class="text-xs font-semibold text-brand-700 hover:underline">
@@ -550,7 +550,7 @@
               </div>
             </div>
 
-            <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
+            <div class="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
               <h3 class="text-sm font-bold text-slate-900">Accounts</h3>
               <div id="accountsList" class="mt-3 divide-y divide-slate-100 text-sm">
                 <p class="py-4 text-xs text-slate-400">Loading accounts...</p>
@@ -566,7 +566,7 @@
               <h2 class="text-xl font-extrabold text-slate-900">My Split Rules</h2>
               <p class="text-xs text-slate-500">Rules sum between 1% and 100%. Unallocated percentages remain in collection/clearing.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span id="draftTotalBadge" class="num-tabular rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
                 Total: 0%
               </span>
@@ -583,7 +583,7 @@
             </div>
           </div>
 
-          <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h3 class="text-sm font-bold text-slate-900">Rule Allocations Editor</h3>
             <form id="rulesBatchForm" class="mt-4 space-y-3">
               <div id="ruleRowsContainer" class="space-y-3"></div>
@@ -603,7 +603,7 @@
 
         <!-- VIEW 3: HISTORY / LEDGER -->
         <section id="view-transactions" class="hidden">
-          <div class="rounded-2xl border border-slate-200/80 bg-white p-6">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 class="text-lg font-extrabold text-slate-900">Ledger &amp; Split History</h2>
             <p class="mt-0.5 text-xs text-slate-500">Journal entries recorded for executed salary splits.</p>
 
@@ -626,11 +626,73 @@
           </div>
         </section>
 
-        <!-- VIEW 4: SETTINGS & NIN + LIVE SELFIE KYC -->
+        <!-- VIEW 4: IN-APP PROFILE (Name, Email Change, Password Recovery) -->
+        <section id="view-profile" class="hidden space-y-6">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 space-y-6">
+            <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Profile &amp; Account Recovery</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Manage your account details, email address, or trigger a password reset.</p>
+              </div>
+              <span id="profileTierBadge" class="w-fit rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+                Tier Limit: ₦0
+              </span>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-3 text-sm">
+              <div class="rounded-xl bg-slate-50 p-4">
+                <p class="text-xs font-semibold text-slate-500">Full Name</p>
+                <p id="profileNameDisplay" class="mt-1 font-semibold text-slate-900">-</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-4">
+                <p class="text-xs font-semibold text-slate-500">Email</p>
+                <p id="profileEmailDisplay" class="mt-1 break-all font-semibold text-slate-900">-</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-4">
+                <p class="text-xs font-semibold text-slate-500">Verification</p>
+                <p id="profileKycDisplay" class="mt-1 font-semibold text-slate-900">UNVERIFIED</p>
+              </div>
+            </div>
+
+            <!-- Update Name / Email -->
+            <form id="profileUpdateForm" class="space-y-4 border-t border-slate-100 pt-5">
+              <h3 class="text-sm font-bold text-slate-900">Update Profile / Email</h3>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="profileNameInput" class="block text-xs font-semibold text-slate-700">Full Name</label>
+                  <input id="profileNameInput" type="text" required
+                    class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+                </div>
+                <div>
+                  <label for="profileEmailInput" class="block text-xs font-semibold text-slate-700">Email Address</label>
+                  <input id="profileEmailInput" type="email" required
+                    class="mt-1.5 w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20" />
+                </div>
+              </div>
+              <button id="profileSaveBtn" type="submit"
+                class="rounded-lg bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
+                Save Profile Changes
+              </button>
+            </form>
+
+            <!-- Send Password Reset Link -->
+            <div class="space-y-3 border-t border-slate-100 pt-5">
+              <h3 class="text-sm font-bold text-slate-900">Forgot or Change Password</h3>
+              <p class="text-xs text-slate-500">Request a 30-minute password reset link for your current email address.</p>
+              <button id="profileSendResetBtn" type="button"
+                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50">
+                Email Password Reset Link
+              </button>
+              <p id="profileResetOutput" class="hidden break-all rounded-lg bg-brand-50 p-3 text-xs text-brand-900"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: KYC SETTINGS & NIN + LIVE SELFIE -->
         <section id="view-settings" class="hidden">
-          <div class="rounded-2xl border border-slate-200/80 bg-white p-6 space-y-6">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 space-y-6">
             <div>
-              <h2 class="text-lg font-extrabold text-slate-900">Settings &amp; NIN + Live Selfie KYC</h2>
+              <h2 class="text-lg font-extrabold text-slate-900">KYC Settings · NIN + Live Selfie</h2>
               <p class="mt-0.5 text-xs text-slate-500">Verify your 11-digit NIN and live webcam selfie to unlock split disbursements.</p>
             </div>
 
@@ -641,7 +703,7 @@
               </div>
               <div class="rounded-xl bg-slate-50 p-4">
                 <p class="text-xs font-semibold text-slate-500">Email Address</p>
-                <p id="settingsEmail" class="mt-1 font-semibold text-slate-900">-</p>
+                <p id="settingsEmail" class="mt-1 break-all font-semibold text-slate-900">-</p>
               </div>
             </div>
 
@@ -673,7 +735,7 @@
                       Start Camera
                     </button>
                     <button id="captureSelfieBtn" type="button" disabled
-                      class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40">
+                      class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40 hover:bg-slate-800">
                       Capture Selfie
                     </button>
                     <button id="retakeSelfieBtn" type="button"
@@ -684,18 +746,18 @@
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2">
-                  <div class="aspect-video overflow-hidden rounded-lg border border-slate-200 bg-slate-900 flex items-center justify-center">
-                    <video id="cameraPreview" autoplay playsinline muted class="h-full w-full object-cover hidden"></video>
+                  <div class="flex aspect-video items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-900">
+                    <video id="cameraPreview" autoplay playsinline muted class="hidden h-full w-full object-cover"></video>
                     <p id="cameraPlaceholder" class="px-3 text-center text-xs text-slate-400">Camera preview off</p>
                   </div>
-                  <div class="aspect-video overflow-hidden rounded-lg border border-slate-200 bg-white flex items-center justify-center">
+                  <div class="flex aspect-video items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white">
                     <canvas id="selfieCanvas" class="hidden"></canvas>
-                    <img id="selfieSnapshotImg" alt="Captured selfie" class="h-full w-full object-cover hidden" />
+                    <img id="selfieSnapshotImg" alt="Captured selfie" class="hidden h-full w-full object-cover" />
                     <p id="selfiePlaceholder" class="px-3 text-center text-xs text-slate-400">No selfie captured</p>
                   </div>
                 </div>
 
-                <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <label class="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
                   <input id="livenessConfirmedCheckbox" type="checkbox" required
                     class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600" />
                   <span>I confirm this is a live selfie of myself matching my NIN.</span>
@@ -827,8 +889,8 @@
       if (isLoggedIn) activeScreen = "dashboard";
 
       $("landingSection").classList.toggle("hidden", isLoggedIn || activeScreen !== "landing");
-      $("landingNavLinks").classList.toggle("hidden", isLoggedIn || activeScreen !== "landing");
-      $("landingNavLinks").classList.toggle("md:flex", !isLoggedIn && activeScreen === "landing");
+      $("landingNavLinks").classList.toggle("hidden", true);
+      $("landingNavLinks").classList.toggle("lg:flex", !isLoggedIn && activeScreen === "landing");
 
       $("authSection").classList.toggle("hidden", isLoggedIn || activeScreen !== "auth");
       $("authSection").classList.toggle("grid", !isLoggedIn && activeScreen === "auth");
@@ -845,7 +907,8 @@
       }
 
       const firstName = (currentUser.full_name || "Member").split(" ")[0];
-      const isVerifiedKyc = currentUser.kyc_status === "verified";
+      const kycStatus = (currentUser.kyc_status || "unverified").toLowerCase();
+      const isVerifiedKyc = kycStatus === "verified";
 
       $("headerUserGreeting").textContent = `Hi, ${firstName}`;
       $("headerUserAvatar").textContent = firstName.charAt(0).toUpperCase() || "P";
@@ -853,7 +916,14 @@
       $("settingsName").textContent = currentUser.full_name || "-";
       $("settingsEmail").textContent = currentUser.email || "-";
 
-      $("kycBadge").textContent = `KYC: ${(currentUser.kyc_status || "unverified").toUpperCase()}`;
+      $("profileNameDisplay").textContent = currentUser.full_name || "-";
+      $("profileEmailDisplay").textContent = currentUser.email || "-";
+      $("profileKycDisplay").textContent = kycStatus.toUpperCase();
+      $("profileTierBadge").textContent = isVerifiedKyc ? "Tier Limit: ₦5,000,000" : "Tier Limit: ₦0 (Unverified)";
+      $("profileNameInput").value = currentUser.full_name || "";
+      $("profileEmailInput").value = currentUser.email || "";
+
+      $("kycBadge").textContent = `KYC: ${kycStatus.toUpperCase()}`;
       $("kycBadge").className = isVerifiedKyc
         ? "rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-800"
         : "rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900";
@@ -861,7 +931,7 @@
       $("kycGateBanner").classList.toggle("hidden", isVerifiedKyc);
       $("executeSplitBtn").disabled = !isVerifiedKyc;
       $("jumpRunSplitBtn").disabled = !isVerifiedKyc;
-      $("kycStatusDetail").textContent = `Status: ${currentUser.kyc_status || "unverified"}`;
+      $("kycStatusDetail").textContent = `Status: ${kycStatus}`;
     }
 
     function setAuthMode(mode) {
@@ -881,6 +951,7 @@
         switchDashboardView("overview");
       }
     });
+    $("headerProfileBtn").addEventListener("click", () => switchDashboardView("profile"));
     $("showLoginBtn").addEventListener("click", () => setAuthMode("login"));
     $("showRegisterBtn").addEventListener("click", () => setAuthMode("register"));
     $("heroGetStartedBtn").addEventListener("click", () => setAuthMode("register"));
@@ -981,7 +1052,6 @@
       }
     });
 
-    // Forgot Password -> POST /api/auth/forgot-password
     $("forgotPasswordForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = $("forgotSubmitBtn");
@@ -1018,7 +1088,6 @@
       }
     });
 
-    // Reset Password -> POST /api/auth/reset-password
     $("resetPasswordForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const newPw = $("resetNewPassword").value;
@@ -1058,14 +1127,63 @@
       }
     });
 
+    // In-app profile update
+    $("profileUpdateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const btn = $("profileSaveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/profile`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: currentUser.id,
+            full_name: $("profileNameInput").value.trim(),
+            email: $("profileEmailInput").value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not update profile.");
+        saveUser({ ...currentUser, ...(data.user || {}) });
+        showToast(data.email_reverify_required ? "Profile updated. Check your new email to verify." : "Profile updated.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Profile Changes";
+      }
+    });
+
+    // In-app password reset request
+    $("profileSendResetBtn").addEventListener("click", async () => {
+      if (!currentUser || !currentUser.email) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: currentUser.email }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not send reset link.");
+        const out = $("profileResetOutput");
+        out.textContent = data.reset_url ? `${data.message} Link: ${data.reset_url}` : data.message;
+        out.classList.remove("hidden");
+        showToast("Password reset link requested.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
     function switchDashboardView(target) {
       document.querySelectorAll(".side-nav-btn").forEach((btn) => {
         const active = btn.dataset.view === target;
         btn.className = active
-          ? "side-nav-btn flex items-center gap-2.5 rounded-lg bg-brand-50 px-3 py-2 text-left text-sm font-semibold text-brand-700 whitespace-nowrap"
-          : "side-nav-btn flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap";
+          ? "side-nav-btn flex shrink-0 items-center gap-2.5 rounded-lg bg-brand-50 px-3 py-2 text-left text-sm font-semibold text-brand-700 whitespace-nowrap"
+          : "side-nav-btn flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 whitespace-nowrap hover:bg-slate-50 hover:text-slate-900";
       });
-      ["overview", "rules", "transactions", "settings"].forEach((v) => {
+      ["overview", "rules", "transactions", "profile", "settings"].forEach((v) => {
         $(`view-${v}`).classList.toggle("hidden", v !== target);
       });
       if (target !== "settings") stopCameraStream();
@@ -1121,16 +1239,16 @@
       $("ruleRowsContainer").innerHTML = draftRules
         .map(
           (rule, idx) => `
-          <div class="grid gap-3 sm:grid-cols-12 items-center">
+          <div class="grid items-center gap-3 sm:grid-cols-12">
             <input data-idx="${idx}" data-field="label" type="text" required value="${rule.label}" placeholder="Label (e.g. Savings)"
-              class="rule-input sm:col-span-5 rounded-lg border border-slate-200 px-3.5 py-2 text-sm" />
-            <select data-idx="${idx}" data-field="account_type" class="rule-input sm:col-span-4 rounded-lg border border-slate-200 px-3.5 py-2 text-sm">
+              class="rule-input rounded-lg border border-slate-200 px-3.5 py-2 text-sm sm:col-span-5" />
+            <select data-idx="${idx}" data-field="account_type" class="rule-input rounded-lg border border-slate-200 px-3.5 py-2 text-sm sm:col-span-4">
               <option value="savings" ${rule.account_type === "savings" ? "selected" : ""}>Savings Wallet</option>
               <option value="beneficiary" ${rule.account_type === "beneficiary" ? "selected" : ""}>Beneficiary</option>
             </select>
             <input data-idx="${idx}" data-field="split_percent" type="number" min="1" max="100" required value="${rule.split_percent}"
-              class="rule-input num-tabular sm:col-span-2 rounded-lg border border-slate-200 px-3.5 py-2 text-sm" />
-            <button data-remove="${idx}" type="button" class="remove-rule-btn sm:col-span-1 text-xs font-semibold text-rose-600 hover:underline">
+              class="rule-input num-tabular rounded-lg border border-slate-200 px-3.5 py-2 text-sm sm:col-span-2" />
+            <button data-remove="${idx}" type="button" class="remove-rule-btn text-xs font-semibold text-rose-600 hover:underline sm:col-span-1">
               Remove
             </button>
           </div>`
@@ -1233,7 +1351,7 @@
           $("lastExecutionBreakdown").innerHTML = `
             <p class="font-bold text-slate-900">Executed · Ref: <span class="font-mono">${data.reference}</span></p>
             <p class="mt-1">Total: <strong>${formatNairaFromKobo(data.total_amount_kobo)}</strong> · Allocated: <strong>${formatNairaFromKobo(data.allocated_kobo)}</strong> · Remainder: <strong>${formatNairaFromKobo(data.remainder_kobo)}</strong></p>
-            ${legsHtml ? `<ul class="mt-2 list-disc pl-5 space-y-0.5">${legsHtml}</ul>` : ""}
+            ${legsHtml ? `<ul class="mt-2 list-disc space-y-0.5 pl-5">${legsHtml}</ul>` : ""}
           `;
           $("lastExecutionBreakdown").classList.remove("hidden");
           $("splitReference").value = "";
@@ -1245,7 +1363,6 @@
       }
     });
 
-    // Camera + NIN KYC
     $("openCameraBtn").addEventListener("click", async () => {
       try {
         stopCameraStream();
@@ -1369,7 +1486,7 @@
                 <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-white px-5 py-4">
                   <div class="flex items-center gap-3">
                     <span class="font-bold text-slate-900">${r.label}</span>
-                    <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 capitalize">${r.account_type}</span>
+                    <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold capitalize text-brand-700">${r.account_type}</span>
                   </div>
                   <span class="num-tabular text-sm font-extrabold text-brand-700">${r.split_percent}%</span>
                 </div>`).join("");
