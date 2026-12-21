@@ -36,6 +36,12 @@ class ResetPasswordRequest(BaseModel):
     new_password: str = Field(..., min_length=8, max_length=128)
 
 
+class UpdateProfileRequest(BaseModel):
+    user_id: str
+    full_name: str = Field(..., min_length=2, max_length=120)
+    email: EmailStr
+
+
 @router.post("/api/auth/register")
 async def register_user(payload: RegisterRequest, request: Request):
     email = payload.email.strip().lower()
@@ -207,4 +213,64 @@ def reset_password(payload: ResetPasswordRequest):
     return {
         "message": "Your password has been updated. You can now log in.",
         "email": updated[1],
+    }
+
+
+@router.patch("/api/auth/profile")
+def update_profile(payload: UpdateProfileRequest, request: Request):
+    new_email = payload.email.strip().lower()
+    new_name = payload.full_name.strip()
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT email FROM users WHERE id = %s", (payload.user_id,))
+            current = cur.fetchone()
+            if not current:
+                raise HTTPException(status_code=404, detail="User not found.")
+
+            email_changed = (current[0] or "").lower() != new_email
+            if email_changed:
+                cur.execute(
+                    "SELECT id FROM users WHERE LOWER(email) = %s AND id <> %s",
+                    (new_email, payload.user_id),
+                )
+                if cur.fetchone():
+                    raise HTTPException(status_code=409, detail="Email is already in use.")
+
+                token = generate_verification_token()
+                cur.execute(
+                    """
+                    UPDATE users
+                    SET full_name = %s, email = %s, email_verified = FALSE, verification_token = %s
+                    WHERE id = %s
+                    RETURNING id, full_name, email, email_verified, kyc_status
+                    """,
+                    (new_name, new_email, token, payload.user_id),
+                )
+                updated = cur.fetchone()
+                configured_base = os.getenv("APP_BASE_URL", "").strip().rstrip("/")
+                base_url = configured_base or str(request.base_url).rstrip("/")
+                send_verification_email(new_email, new_name, f"{base_url}/api/auth/verify?token={token}")
+            else:
+                cur.execute(
+                    """
+                    UPDATE users
+                    SET full_name = %s
+                    WHERE id = %s
+                    RETURNING id, full_name, email, email_verified, kyc_status
+                    """,
+                    (new_name, payload.user_id),
+                )
+                updated = cur.fetchone()
+        conn.commit()
+
+    return {
+        "email_reverify_required": email_changed,
+        "user": {
+            "id": str(updated[0]),
+            "full_name": updated[1],
+            "email": updated[2],
+            "email_verified": updated[3],
+            "kyc_status": updated[4],
+        },
     }
